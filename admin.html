@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flana Club — Panou de administrare</title>
+<style>
+  :root{--red:#d62828;--red-2:#e63946;--red-dark:#a4161a;--blue:#1f4fd6;--gold:#ffd23f;--bg:#f3f5f9;--card:#fff;--ink:#1d2330;--muted:#7b8499;--line:#e6e9f0;--green:#1a8a3f;--shadow:0 4px 18px rgba(30,40,70,.08)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  header .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px}
+  header .brand .logo{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:900;position:relative}
+  header .brand .logo .dot{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  header .brand small{display:block;font-size:11px;font-weight:600;opacity:.85}
+  header .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}
+  .btn.primary{background:var(--gold);color:#3a2c00}
+  .btn.ghost{background:rgba(255,255,255,.16);color:#fff}
+  .wrap{max-width:1000px;margin:0 auto;padding:20px}
+  .tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  .tabs button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font-weight:700;font-size:13.5px;color:var(--muted);cursor:pointer}
+  .tabs button.on{background:var(--red);color:#fff;border-color:var(--red)}
+  .panel{display:none}.panel.on{display:block}
+  .card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .card h2{margin:0 0 4px;font-size:16px}.card .desc{margin:0 0 14px;font-size:13px;color:var(--muted)}
+  .subtabs{display:flex;gap:6px;margin-bottom:14px}
+  .subtabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+  .subtabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  td input,td select{width:100%;border:1px solid var(--line);border-radius:7px;padding:7px;font-size:13px}
+  td.ic input{text-align:center}
+  .row-del{border:none;background:#fdeaea;color:var(--red);border-radius:7px;padding:6px 9px;cursor:pointer;font-weight:700}
+  .add{margin-top:12px;border:1.5px dashed var(--line);background:#fafbff;color:var(--blue);border-radius:10px;padding:10px;width:100%;font-weight:700;cursor:pointer;font-size:13px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+  .field input{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;font-size:14px}
+  .field .hint{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .save-bar{position:sticky;bottom:0;background:rgba(243,245,249,.95);backdrop-filter:blur(6px);padding:14px 0;margin-top:10px;display:flex;gap:10px;align-items:center;border-top:1px solid var(--line)}
+  .save-bar .btn.primary{background:var(--red);color:#fff}
+  .status{font-size:13px;color:var(--green);font-weight:600}
+  .note{font-size:12px;color:var(--muted);line-height:1.6;background:#fff;border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+  .note code{background:#f0f2f7;padding:2px 6px;border-radius:5px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+  .kpi .v{font-size:24px;font-weight:800;color:var(--red)}.kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+  .media{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .media-card{border:1px solid var(--line);border-radius:12px;padding:14px}
+  .media-card h3{margin:0 0 4px;font-size:14px}
+  .media-card .imgs{display:flex;gap:10px;margin-top:10px}
+  .media-card .slot{flex:1;text-align:center}
+  .media-card .thumb{width:100%;height:120px;border-radius:10px;border:1px dashed var(--line);background:#fafbff;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;overflow:hidden;background-size:cover;background-position:center}
+  .media-card .slot label{display:block;margin-top:6px;font-size:12px;color:var(--blue);font-weight:700;cursor:pointer}
+  .media-card .slot input[type=file]{display:none}
+  @media(max-width:640px){.grid2,.media{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">F<span class="dot"></span></div><div>Flana Club<small>Panou de administrare</small></div></div>
+  <div class="actions">
+    <button class="btn ghost" onclick="importCfg()">⬆ Importă</button>
+    <button class="btn ghost" onclick="resetCfg()">↺ Reset</button>
+    <button class="btn primary" onclick="exportCfg()">⬇ Exportă config.json</button>
+  </div>
+</header>
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <div class="tabs">
+    <button class="on" data-tab="promo" onclick="tab('promo')">🏷️ Promoții</button>
+    <button data-tab="media" onclick="tab('media')">🖼️ Cercuri & Cataloage</button>
+    <button data-tab="stores" onclick="tab('stores')">📍 Magazine</button>
+    <button data-tab="rules" onclick="tab('rules')">⚙️ Puncte & vouchere</button>
+    <button data-tab="help" onclick="tab('help')">❓ Cum public</button>
+  </div>
+
+  <div class="panel on" id="p-promo">
+    <div class="card">
+      <h2>Promoțiile aplicației</h2>
+      <p class="desc">Editează ofertele și termenul de expirare (în zile) pentru fiecare produs. „Expiră în … zile” apare cu verde în aplicație.</p>
+      <div class="subtabs">
+        <button class="on" data-st="azi" onclick="promoCat('azi')">Azi</button>
+        <button data-st="sapt" onclick="promoCat('sapt')">Săptămâna</button>
+        <button data-st="app" onclick="promoCat('app')">Exclusiv în app</button>
+      </div>
+      <table>
+        <thead><tr><th style="width:46px">Icon</th><th>Produs</th><th>Descriere</th><th style="width:70px">Preț nou</th><th style="width:70px">Preț vechi</th><th style="width:80px">Etichetă</th><th style="width:90px">Expiră (zile)</th><th style="width:36px"></th></tr></thead>
+        <tbody id="promo-rows"></tbody>
+      </table>
+      <button class="add" onclick="addPromo()">+ Adaugă produs</button>
+    </div>
+  </div>
+
+  <div class="panel" id="p-media">
+    <div class="card">
+      <h2>Cele 3 cercuri din meniul principal (sus)</h2>
+      <p class="desc">Fiecare cerc are 2 imagini cu produse, afișate ca slideshow (10 secunde fiecare). Încarcă imaginile.</p>
+      <div class="media" id="stories-media"></div>
+    </div>
+    <div class="card">
+      <h2>Cataloagele Flana</h2>
+      <p class="desc">Fiecare catalog are 2 imagini, afișate ca slideshow (10 secunde fiecare) și pot fi partajate de utilizator (WhatsApp, Facebook, email).</p>
+      <div class="media" id="catalogs-media"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="p-stores">
+    <div class="card"><h2>Magazine</h2><p class="desc">Locații afișate pe ecranul „Magazine”.</p>
+      <table><thead><tr><th>Nume</th><th>Adresă</th><th style="width:110px">Telefon</th><th style="width:110px">Program</th><th style="width:70px">Lat</th><th style="width:70px">Lng</th><th style="width:36px"></th></tr></thead><tbody id="store-rows"></tbody></table>
+      <button class="add" onclick="addStore()">+ Adaugă magazin</button>
+    </div>
+  </div>
+
+  <div class="panel" id="p-rules">
+    <div class="card"><h2>Reguli de puncte</h2>
+      <div class="grid2">
+        <div class="field"><label>Puncte per leu</label><input id="r-ppl" type="number" step="0.1"></div>
+        <div class="field"><label>Bonus bun venit</label><input id="r-welcome" type="number"></div>
+        <div class="field"><label>Bonus profil</label><input id="r-profile" type="number"></div>
+      </div>
+    </div>
+    <div class="card"><h2>Praguri vouchere</h2>
+      <table><thead><tr><th>Valoare</th><th style="width:140px">Cost (puncte)</th><th style="width:36px"></th></tr></thead><tbody id="voucher-rows"></tbody></table>
+      <button class="add" onclick="addVoucher()">+ Adaugă voucher</button>
+    </div>
+  </div>
+
+  <div class="panel" id="p-help">
+    <div class="note">
+      <h2 style="margin-top:0;color:var(--ink)">Cum publici modificările</h2>
+      <p><b>1.</b> Editează promoțiile, cercurile, cataloagele, magazinele și regulile.</p>
+      <p><b>2.</b> Apasă <b>„Exportă config.json”</b> (sus). Se descarcă fișierul <code>config.json</code> (conține și imaginile încărcate).</p>
+      <p><b>3.</b> Pune <code>config.json</code> lângă <code>index.html</code> și republică folderul.</p>
+      <p style="color:var(--muted)">Imaginile sunt salvate în config.json codificate (base64). Pentru multe imagini, fișierul poate fi mai mare — e normal.</p>
+    </div>
+  </div>
+
+  <div class="save-bar"><button class="btn primary" onclick="saveLocal()">💾 Salvează</button><span class="status" id="status"></span></div>
+</div>
+<input type="file" id="file" accept="application/json" style="display:none">
+<script>
+var STORYLABEL={s20:'20% reducere',s35:'Până la 35% reducere',snew:'Vezi noul catalog'};
+var CATLABEL={catW:'Oferte săptămânale',catWE:'Oferte weekend',catM:'Catalog lunar'};
+var DEF={
+ settings:{welcomeBonus:50,profileBonus:30,pointsPerLeu:1},
+ vouchers:[{id:'v7',cost:150,value:'7 lei',emoji:'7'},{id:'v15',cost:300,value:'15 lei',emoji:'15'},{id:'v30',cost:500,value:'30 lei',emoji:'30'}],
+ promos:{
+  azi:[{ic:'🥛',n:'Lapte Zuzu 1.5% 1L',d:'Oferta zilei',now:'4.99',old:'6.49',b:'',exp:2},{ic:'🍗',n:'Piept de pui 1kg',d:'Doar azi · stoc limitat',now:'21.90',old:'27.50',b:'',exp:1},{ic:'☕',n:'Cafea Jacobs 250g',d:'Happy Hour 13–16',now:'17.49',old:'21.99',b:'hour',exp:7},{ic:'🍞',n:'Pâine de casă 500g',d:'Produsul vedetă',now:'3.20',old:'4.10',b:'',exp:1},{ic:'🥣',n:'Iaurt grecesc 400g',d:'Răcoritor',now:'4.49',old:'5.90',b:'',exp:3},{ic:'🍌',n:'Banane 1kg',d:'Fruct proaspăt',now:'5.49',old:'6.99',b:'',exp:4},{ic:'🍅',n:'Roșii 1kg',d:'Legume de sezon',now:'6.90',old:'8.50',b:'',exp:3},{ic:'🧀',n:'Telemea 300g',d:'La cutie',now:'9.90',old:'12.40',b:'',exp:5},{ic:'💧',n:'Apă plată 2L',d:'Pachet',now:'1.99',old:'2.60',b:'',exp:30},{ic:'🧈',n:'Unt 200g',d:'82% grăsime',now:'7.90',old:'9.50',b:'',exp:6},{ic:'🥔',n:'Cartofi 2kg',d:'Sac',now:'5.99',old:'7.80',b:'',exp:10},{ic:'🌭',n:'Salam 300g',d:'Feliat',now:'8.49',old:'10.90',b:'',exp:5},{ic:'🍺',n:'Bere 0.5L',d:'Doză',now:'2.79',old:'3.50',b:'',exp:20},{ic:'🧼',n:'Detergent vase 500ml',d:'Lămâie',now:'5.49',old:'7.20',b:'',exp:40}],
+  sapt:[{ic:'🧀',n:'Cașcaval 300g',d:'Promoția săptămânii',now:'18.90',old:'23.50',b:'',exp:8},{ic:'🍝',n:'Paste 500g',d:'Cumperi 2, puncte duble',now:'5.49',old:'6.99',b:'',exp:14},{ic:'🧴',n:'Detergent Ariel 1.1L',d:'Weekend',now:'24.90',old:'32.00',b:'',exp:14},{ic:'🍫',n:'Ciocolată 100g',d:'Toată săptămâna',now:'4.29',old:'5.50',b:'',exp:12},{ic:'🛢️',n:'Ulei 1L',d:'Esențial',now:'8.49',old:'10.20',b:'',exp:14},{ic:'🍚',n:'Orez 1kg',d:'Bob lung',now:'6.49',old:'7.90',b:'',exp:14},{ic:'🧂',n:'Zahăr 1kg',d:'Tos',now:'4.29',old:'5.30',b:'',exp:14},{ic:'🌾',n:'Făină 1kg',d:'Pentru copt',now:'2.99',old:'3.80',b:'',exp:14},{ic:'☕',n:'Cafea Lavazza 250g',d:'Măcinată',now:'21.90',old:'26.50',b:'',exp:13},{ic:'🐟',n:'Ton 160g',d:'În ulei',now:'5.99',old:'7.40',b:'',exp:14},{ic:'🧃',n:'Suc 1L',d:'100% fruct',now:'6.49',old:'7.99',b:'',exp:9},{ic:'🍪',n:'Biscuiți 200g',d:'Clasic',now:'3.49',old:'4.40',b:'',exp:13},{ic:'🧴',n:'Șampon 400ml',d:'Păr normal',now:'19.90',old:'24.90',b:'',exp:14},{ic:'🧻',n:'Hârtie igienică 10',d:'3 straturi',now:'18.90',old:'23.00',b:'',exp:14}],
+  app:[{ic:'🥚',n:'Ouă M 10 buc',d:'Doar membri',now:'9.90',old:'13.20',b:'app',exp:6},{ic:'🍎',n:'Mere 1kg',d:'Exclusiv în app',now:'3.49',old:'4.99',b:'app',exp:7},{ic:'🧃',n:'Suc Cappy 1L',d:'Cupon din app',now:'5.99',old:'7.49',b:'app',exp:9},{ic:'🥩',n:'Ceafă porc 1kg',d:'VIP · puncte triple',now:'26.90',old:'33.00',b:'app',exp:2},{ic:'🧀',n:'Mozzarella 125g',d:'Pizza',now:'4.49',old:'5.80',b:'app',exp:5},{ic:'🐠',n:'Somon 200g',d:'Proaspăt',now:'24.90',old:'29.90',b:'app',exp:2},{ic:'🫒',n:'Măsline 300g',d:'Kalamata',now:'8.90',old:'11.20',b:'app',exp:20},{ic:'🍫',n:'Nutella 350g',d:'Cremă',now:'15.90',old:'19.50',b:'app',exp:30},{ic:'🥣',n:'Cereale 375g',d:'Mic dejun',now:'9.90',old:'12.40',b:'app',exp:25},{ic:'🥤',n:'Cola 2L',d:'Răcoritoare',now:'7.49',old:'9.20',b:'app',exp:40},{ic:'🍕',n:'Pizza 350g',d:'Quattro formaggi',now:'11.90',old:'14.50',b:'app',exp:60},{ic:'🍦',n:'Înghețată 1L',d:'Vanilie',now:'12.90',old:'15.90',b:'app',exp:90},{ic:'🫘',n:'Cafea boabe 1kg',d:'Espressor',now:'54.90',old:'64.00',b:'app',exp:120},{ic:'🍷',n:'Vin 0.75L',d:'Fetească Neagră',now:'27.90',old:'33.50',b:'app',exp:200}]
+ },
+ stories:[{key:'s20',imgs:['st_s20_1.png','st_s20_2.png']},{key:'s35',imgs:['st_s35_1.png','st_s35_2.png']},{key:'snew',imgs:['st_snew_1.png','st_snew_2.png']}],
+ catalogs:[{key:'catW',cls:'',imgs:['cat_w_1.png','cat_w_2.png']},{key:'catWE',cls:'c2',imgs:['cat_we_1.png','cat_we_2.png']},{key:'catM',cls:'c3',imgs:['cat_m_1.png','cat_m_2.png']}],
+ stores:[{n:'Flana Aradul Nou',a:'Str. 6 Vânători 14, Arad',t:'0257 210 111',o:'07:00 – 22:00',lat:46.1659,lng:21.3206},{n:'Flana Micălaca',a:'Bd. Iuliu Maniu 52, Arad',t:'0257 210 112',o:'07:00 – 23:00',lat:46.1721,lng:21.3540},{n:'Flana Alfa',a:'Str. Lucian Blaga 4, Arad',t:'0257 210 113',o:'08:00 – 22:00',lat:46.1850,lng:21.3120},{n:'Flana Confecții',a:'Calea Aurel Vlaicu 120, Arad',t:'0257 210 114',o:'07:00 – 21:00',lat:46.1773,lng:21.3389},{n:'Flana Grădiște',a:'Str. Ogorului 28, Arad',t:'0257 210 115',o:'07:30 – 22:00',lat:46.1540,lng:21.3260}]
+};
+var CFG=load(); var curCat='azi';
+function load(){ try{var r=localStorage.getItem('flanaAdminCfg');if(r)return JSON.parse(r);}catch(e){} return JSON.parse(JSON.stringify(DEF)); }
+function saveLocal(){ collect(); localStorage.setItem('flanaAdminCfg',JSON.stringify(CFG)); status('✓ Salvat local. Exportă config.json pentru aplicație.'); renderKpis(); }
+function status(x){ var s=document.getElementById('status'); s.textContent=x; clearTimeout(s._t); s._t=setTimeout(function(){s.textContent='';},4000); }
+function tab(x){ document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===x);}); document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on');}); document.getElementById('p-'+x).classList.add('on'); }
+function promoCat(x){ collect(); curCat=x; document.querySelectorAll('.subtabs button').forEach(function(b){b.classList.toggle('on',b.dataset.st===x);}); renderPromos(); }
+function inp(v){ return '<input value="'+(v==null?'':String(v).replace(/"/g,'&quot;'))+'">'; }
+function badgeSel(v){ var o=[['','—'],['app','Exclusiv app'],['hour','Happy Hour'],['store','Per magazin']]; return '<select>'+o.map(function(x){return '<option value="'+x[0]+'" '+(x[0]===v?'selected':'')+'>'+x[1]+'</option>';}).join('')+'</select>'; }
+function renderPromos(){ var rows=CFG.promos[curCat]||[];
+ document.getElementById('promo-rows').innerHTML=rows.map(function(p,i){ return '<tr><td class="ic">'+inp(p.ic)+'</td><td>'+inp(p.n)+'</td><td>'+inp(p.d)+'</td><td>'+inp(p.now)+'</td><td>'+inp(p.old)+'</td><td>'+badgeSel(p.b)+'</td><td><input type="number" value="'+(p.exp!=null?p.exp:'')+'"></td><td><button class="row-del" onclick="delPromo('+i+')">✕</button></td></tr>'; }).join(''); }
+function renderStores(){ document.getElementById('store-rows').innerHTML=(CFG.stores||[]).map(function(s,i){ return '<tr><td>'+inp(s.n)+'</td><td>'+inp(s.a)+'</td><td>'+inp(s.t)+'</td><td>'+inp(s.o)+'</td><td>'+inp(s.lat)+'</td><td>'+inp(s.lng)+'</td><td><button class="row-del" onclick="delStore('+i+')">✕</button></td></tr>'; }).join(''); }
+function renderVouchers(){ document.getElementById('voucher-rows').innerHTML=(CFG.vouchers||[]).map(function(v,i){ return '<tr><td>'+inp(v.value)+'</td><td>'+inp(v.cost)+'</td><td><button class="row-del" onclick="delVoucher('+i+')">✕</button></td></tr>'; }).join(''); }
+function renderRules(){ document.getElementById('r-ppl').value=CFG.settings.pointsPerLeu; document.getElementById('r-welcome').value=CFG.settings.welcomeBonus; document.getElementById('r-profile').value=CFG.settings.profileBonus; renderVouchers(); }
+function mediaCard(kind,arr,labels){ return arr.map(function(it,i){ var label=labels[it.key]||it.key;
+ var slots=[0,1].map(function(sl){ var src=(it.imgs&&it.imgs[sl])?it.imgs[sl]:''; var thumb=src?'<div class="thumb" style="background-image:url('+src+')"></div>':'<div class="thumb">fără imagine</div>';
+   return '<div class="slot">'+thumb+'<label>Imaginea '+(sl+1)+'<input type="file" accept="image/*" onchange="upImg(\''+kind+'\','+i+','+sl+',this)"></label></div>'; }).join('');
+ return '<div class="media-card"><h3>'+label+'</h3><div class="imgs">'+slots+'</div></div>'; }).join(''); }
+function renderMedia(){ document.getElementById('stories-media').innerHTML=mediaCard('stories',CFG.stories,STORYLABEL); document.getElementById('catalogs-media').innerHTML=mediaCard('catalogs',CFG.catalogs,CATLABEL); }
+function upImg(kind,i,slot,el){ var f=el.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){ CFG[kind][i].imgs=CFG[kind][i].imgs||[]; CFG[kind][i].imgs[slot]=r.result; renderMedia(); status('✓ Imagine încărcată.'); }; r.readAsDataURL(f); }
+function renderKpis(){ var np=Object.keys(CFG.promos).reduce(function(a,k){return a+CFG.promos[k].length;},0);
+ document.getElementById('kpis').innerHTML='<div class="kpi"><div class="v">'+np+'</div><div class="l">Produse în promoții</div></div><div class="kpi"><div class="v">'+CFG.stores.length+'</div><div class="l">Magazine</div></div><div class="kpi"><div class="v">'+CFG.catalogs.length+'</div><div class="l">Cataloage</div></div><div class="kpi"><div class="v">'+CFG.stories.length+'</div><div class="l">Cercuri promo</div></div>'; }
+function renderAll(){ renderPromos(); renderStores(); renderRules(); renderMedia(); renderKpis(); }
+function collect(){
+ var pr=[]; document.querySelectorAll('#promo-rows tr').forEach(function(tr){ var t=tr.querySelectorAll('input'); var sel=tr.querySelector('select'); pr.push({ic:t[0].value,n:t[1].value,d:t[2].value,now:t[3].value,old:t[4].value,b:sel?sel.value:'',exp:t[5].value!==''?parseInt(t[5].value):null}); });
+ if(document.getElementById('p-promo')) CFG.promos[curCat]=pr;
+ var st=[]; document.querySelectorAll('#store-rows tr').forEach(function(tr){ var t=tr.querySelectorAll('input'); st.push({n:t[0].value,a:t[1].value,t:t[2].value,o:t[3].value,lat:parseFloat(t[4].value)||0,lng:parseFloat(t[5].value)||0}); }); if(st.length)CFG.stores=st;
+ var vc=[]; document.querySelectorAll('#voucher-rows tr').forEach(function(tr,i){ var t=tr.querySelectorAll('input'); vc.push({id:'v'+i,value:t[0].value,cost:parseInt(t[1].value)||0,emoji:(t[0].value||'').replace(/\D/g,'')}); }); if(vc.length)CFG.vouchers=vc;
+ CFG.settings.pointsPerLeu=parseFloat(document.getElementById('r-ppl').value)||1; CFG.settings.welcomeBonus=parseInt(document.getElementById('r-welcome').value)||0; CFG.settings.profileBonus=parseInt(document.getElementById('r-profile').value)||0;
+}
+function addPromo(){ collect(); CFG.promos[curCat].push({ic:'🛒',n:'Produs nou',d:'Descriere',now:'0.00',old:'0.00',b:'',exp:7}); renderPromos(); }
+function delPromo(i){ collect(); CFG.promos[curCat].splice(i,1); renderPromos(); }
+function addStore(){ collect(); CFG.stores.push({n:'Magazin nou',a:'Adresă, Arad',t:'0257 000 000',o:'08:00 – 22:00',lat:46.17,lng:21.32}); renderStores(); }
+function delStore(i){ collect(); CFG.stores.splice(i,1); renderStores(); }
+function addVoucher(){ collect(); CFG.vouchers.push({id:'v'+CFG.vouchers.length,value:'0 lei',cost:0,emoji:'0'}); renderVouchers(); }
+function delVoucher(i){ collect(); CFG.vouchers.splice(i,1); renderVouchers(); }
+function exportCfg(){ collect(); var blob=new Blob([JSON.stringify(CFG,null,2)],{type:'application/json'}); var u=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=u; a.download='config.json'; a.click(); URL.revokeObjectURL(u); status('✓ config.json descărcat.'); }
+function importCfg(){ document.getElementById('file').click(); }
+document.getElementById('file').addEventListener('change',function(e){ var f=e.target.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){ try{ CFG=JSON.parse(r.result); ['settings','vouchers','promos','stores','stories','catalogs'].forEach(function(k){ if(!CFG[k])CFG[k]=JSON.parse(JSON.stringify(DEF[k])); }); renderAll(); status('✓ Configurație importată.'); }catch(err){ alert('Fișier invalid.'); } }; r.readAsText(f); e.target.value=''; });
+function resetCfg(){ if(confirm('Revii la valorile implicite?')){ CFG=JSON.parse(JSON.stringify(DEF)); localStorage.removeItem('flanaAdminCfg'); renderAll(); status('↺ Resetat.'); } }
+renderAll();
+</script>
+</body>
+</html>

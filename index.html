@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#d62828">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Flana Club">
+<title>Flana Club</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<style>
+  :root{
+    --green:#d62828; --green-2:#e63946; --green-dark:#a4161a;
+    --gold:#ffd23f; --blue:#1f4fd6; --bg:#fff5f5; --card:#ffffff; --ink:#2a1414;
+    --muted:#a07474; --line:#f3dede; --red:#c01515; --radius:18px;
+    --shadow:0 6px 22px rgba(164,22,26,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);overscroll-behavior:none;
+    padding-bottom:calc(74px + env(safe-area-inset-bottom));}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;position:relative}
+  .topbar{background:linear-gradient(135deg,var(--green) 0%,var(--green-2) 100%);
+    color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 18px;
+    border-bottom-left-radius:24px;border-bottom-right-radius:24px;position:sticky;top:0;z-index:20;}
+  .topbar .row{display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.2px}
+  .brand .logo{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.16);
+    display:grid;place-items:center;font-weight:900;font-size:18px}
+  .brand small{display:block;font-weight:600;font-size:11px;opacity:.85;letter-spacing:.4px}
+  .tb-actions{display:flex;align-items:center;gap:8px}
+  .iconbtn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);
+    display:grid;place-items:center;border:none;color:#fff;font-size:16px;position:relative;cursor:pointer}
+  .iconbtn .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--gold);border:2px solid var(--green-2)}
+  .lang-cur{font-size:12px;font-weight:800;letter-spacing:.5px}
+  .screen{display:none;padding:16px 16px 24px;animation:fade .25s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h2.sec{font-size:15px;margin:18px 4px 10px;letter-spacing:.2px}
+  h2.sec:first-child{margin-top:6px}
+  .loyalty{background:linear-gradient(135deg,#a4161a 0%,#d62828 55%,#e63946 100%);
+    color:#fff;border-radius:22px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+  .loyalty::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.07)}
+  .loyalty::before{content:"";position:absolute;left:-30px;bottom:-50px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.06)}
+  .loyalty .lc-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2}
+  .loyalty .tier{font-size:11px;font-weight:700;background:var(--gold);color:#3a2c00;padding:4px 10px;border-radius:20px}
+  .loyalty .pts{font-size:40px;font-weight:800;line-height:1;margin:14px 0 2px;position:relative;z-index:2}
+  .loyalty .pts small{font-size:14px;font-weight:600;opacity:.85}
+  .loyalty .name{font-size:13px;opacity:.9;position:relative;z-index:2}
+  .qrwrap{background:#fff;border-radius:14px;padding:12px;display:grid;place-items:center;margin-top:14px;position:relative;z-index:2}
+  .qrwrap #qrcode{display:grid;place-items:center}
+  .qrwrap .cardno{margin-top:8px;font-size:12px;color:var(--muted);letter-spacing:2px;font-weight:600}
+  .progress-card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-top:14px}
+  .progress-card .pl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+  .progress-card .pl b{color:var(--green)}
+  .bar{height:10px;background:var(--line);border-radius:20px;overflow:hidden}
+  .bar > span{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:20px;transition:width .6s ease}
+  .progress-card .next{font-size:12px;color:var(--muted);margin-top:8px}
+  .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .quick button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 6px;display:grid;gap:6px;justify-items:center;font-size:11.5px;font-weight:600;color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
+  .quick .ic{font-size:21px}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .promo{display:flex;gap:12px;padding:14px;border-bottom:1px solid var(--line);align-items:center}
+  .promo:last-child{border-bottom:none}
+  .promo .thumb{width:56px;height:56px;min-width:56px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1;overflow:hidden;flex-shrink:0;background:#fdeaea}
+  .promo .info{flex:1;min-width:0;overflow:hidden}
+  .promo .info h3{margin:0 0 3px;font-size:14.5px}
+  .promo .info p{margin:0;font-size:12px;color:var(--muted)}
+  .promo .price{text-align:right;flex-shrink:0}
+  .promo .price .now{font-weight:800;color:var(--blue);font-size:16px}
+  .promo .price .old{font-size:11px;color:var(--muted);text-decoration:line-through}
+  .badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;margin-top:6px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+  .badge.hour{background:#ffe7e1;color:#b1351e}
+  /* Cataloage */
+  .catalogs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .catalog{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;cursor:pointer;text-align:center}
+  .catalog .cv{height:96px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;
+    background:linear-gradient(135deg,var(--green),var(--green-2))}
+  .catalog.c2 .cv{background:linear-gradient(135deg,var(--blue),#3b6fe0)}
+  .catalog.c3 .cv{background:linear-gradient(135deg,#0b7a3a,#1aa05a)}
+  .catalog .ct{padding:9px 6px;font-size:12px;font-weight:700;color:var(--ink)}
+  .catalog .cs{display:block;font-size:10.5px;color:var(--muted);font-weight:500;margin-top:2px}
+  .tabs{display:flex;gap:8px;background:var(--card);padding:5px;border-radius:14px;box-shadow:var(--shadow);margin-bottom:6px}
+  .tabs button{flex:1;border:none;background:transparent;padding:9px 4px;border-radius:10px;font-weight:600;font-size:12.5px;color:var(--muted);cursor:pointer}
+  .tabs button.on{background:var(--green);color:#fff}
+  .store{padding:14px;border-bottom:1px solid var(--line)}
+  .store:last-child{border-bottom:none}
+  .store .sh{display:flex;justify-content:space-between;align-items:center}
+  .store h3{margin:0;font-size:15px}
+  .store .open{font-size:11px;font-weight:700;color:#1a8a3f;background:#e6f5ec;padding:3px 9px;border-radius:20px}
+  .store .open.closed{color:var(--red);background:#fdeae6}
+  .store p{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+  .store .acts{display:flex;gap:8px;margin-top:10px}
+  .store .acts a{flex:1;text-align:center;text-decoration:none;font-size:12.5px;font-weight:600;padding:9px;border-radius:11px;background:#fdeaea;color:var(--green)}
+  .voucher{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line)}
+  .voucher:last-child{border-bottom:none}
+  .voucher .vleft{width:60px;height:60px;border-radius:13px;background:linear-gradient(135deg,var(--green),var(--blue));color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;text-align:center;line-height:1.1;flex-shrink:0}
+  .voucher .vinfo{flex:1}
+  .voucher .vinfo h3{margin:0 0 2px;font-size:14px}
+  .voucher .vinfo p{margin:0;font-size:12px;color:var(--muted)}
+  .voucher button{border:none;border-radius:11px;padding:9px 14px;font-weight:700;font-size:12.5px;background:var(--gold);color:#3a2c00;cursor:pointer}
+  .voucher button:disabled{background:var(--line);color:var(--muted)}
+  .mission{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line)}
+  .mission:last-child{border-bottom:none}
+  .mission .mic{width:42px;height:42px;border-radius:11px;background:#fdeaea;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+  .mission .minfo{flex:1}
+  .mission .minfo h3{margin:0 0 4px;font-size:13.5px}
+  .mission .mbar{height:7px;background:var(--line);border-radius:20px;overflow:hidden}
+  .mission .mbar > span{display:block;height:100%;background:var(--green)}
+  .mission .mrew{font-size:11px;font-weight:700;color:var(--green);flex-shrink:0;white-space:nowrap}
+  .mission.done .mic{background:var(--green)}
+  .prof-head{text-align:center;padding:10px 0 4px}
+  .prof-head .av{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue));color:#fff;display:grid;place-items:center;font-size:30px;font-weight:800;margin:0 auto 10px}
+  .prof-head h3{margin:0;font-size:18px}
+  .prof-head p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+  .listrow{display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+  .listrow:last-child{border-bottom:none}
+  .listrow .l{display:flex;align-items:center;gap:11px}
+  .listrow .l .ri{width:30px;text-align:center;font-size:17px}
+  .listrow .r{color:var(--muted);font-size:13px}
+  .hist{display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}
+  .hist:last-child{border-bottom:none}
+  .hist .amt{font-weight:700}
+  .hist .amt.plus{color:var(--green)}
+  .hist .amt.minus{color:var(--red)}
+  .hist .d{color:var(--muted);font-size:11.5px}
+  .nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:#fff;
+    border-top:1px solid var(--line);display:flex;justify-content:space-around;
+    padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:30}
+  .nav button{border:none;background:none;display:grid;gap:3px;justify-items:center;font-size:10.5px;color:var(--muted);font-weight:600;flex:1;cursor:pointer}
+  .nav button .ic{font-size:21px;line-height:1}
+  .nav button.on{color:var(--green)}
+  .btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:700;background:var(--green);color:#fff;box-shadow:var(--shadow);cursor:pointer}
+  .btn.gold{background:var(--gold);color:#3a2c00}
+  .btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green);box-shadow:none}
+  .btn.danger{background:#fff;color:var(--red);border:1.5px solid var(--red);box-shadow:none}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--muted)}
+  .field input,.field textarea,.field select{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:14px;font-size:16px;background:#fff;font-family:inherit}
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--green)}
+  .note{font-size:11.5px;color:var(--muted);text-align:center;padding:14px 8px;line-height:1.5}
+  .pill{display:inline-block;background:#fdeaea;color:var(--green);font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
+  /* Sub-screen (module) */
+  .sub{display:none;position:fixed;inset:0;background:var(--bg);z-index:60;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .sub.active{display:block;animation:fade .2s ease}
+  .sub .sub-bar{background:linear-gradient(135deg,var(--green),var(--green-2));color:#fff;
+    padding:calc(12px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
+  .sub .sub-bar h2{margin:0;font-size:17px;font-weight:700}
+  .sub .back{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);border:none;color:#fff;font-size:20px;cursor:pointer;flex-shrink:0}
+  .sub .sub-body{max-width:480px;margin:0 auto;padding:16px 16px calc(30px + env(safe-area-inset-bottom))}
+  .legal h3{font-size:15px;margin:18px 0 6px;color:var(--green)}
+  .legal h3:first-child{margin-top:2px}
+  .legal p{font-size:13px;line-height:1.6;margin:0 0 10px;color:#3a2a2a}
+  .legal li{font-size:13px;line-height:1.6;color:#3a2a2a;margin-bottom:4px}
+  /* Toggle */
+  .toggle{position:relative;width:50px;height:28px;border-radius:20px;background:var(--line);transition:.2s;flex-shrink:0;border:none;cursor:pointer}
+  .toggle.on{background:var(--green)}
+  .toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .toggle.on::after{left:25px}
+  /* Stars */
+  .stars{display:flex;gap:8px;justify-content:center;margin:8px 0 4px}
+  .stars span{font-size:38px;color:var(--line);cursor:pointer;transition:.1s}
+  .stars span.on{color:var(--gold)}
+  /* Language list */
+  .langlist .listrow{cursor:pointer}
+  .langlist .listrow.sel{background:#fdeaea}
+  .langlist .flag{font-size:20px}
+  /* Consent */
+  .consent-box{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+  .consent-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .consent-row:last-child{border-bottom:none}
+  .cardmini{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line)}
+  .cardmini:last-child{border-bottom:none}
+  .cardmini .cm-qr{width:46px;height:46px;border-radius:11px;background:#fdeaea;display:grid;place-items:center;font-size:20px;flex-shrink:0;color:var(--green)}
+  .cardmini .cm-info{flex:1}
+  .cardmini .cm-info h3{margin:0 0 2px;font-size:14px}
+  .cardmini .cm-info p{margin:0;font-size:11.5px;color:var(--muted);letter-spacing:1px}
+  .cardmini .cm-del{border:none;background:#fdeaea;color:var(--red);width:30px;height:30px;border-radius:8px;font-weight:700;cursor:pointer}
+  #onboard{position:fixed;inset:0;background:linear-gradient(160deg,var(--green) 0%,var(--green-dark) 100%);z-index:100;display:none;color:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #onboard .ob-inner{max-width:420px;margin:0 auto;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;padding:calc(30px + env(safe-area-inset-top)) 24px calc(34px + env(safe-area-inset-bottom))}
+  #onboard .ob-logo{width:72px;height:72px;border-radius:20px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:36px;font-weight:900;margin-bottom:20px}
+  #onboard h1{font-size:27px;margin:0 0 6px;font-weight:800}
+  #onboard .sub2{opacity:.9;font-size:14.5px;margin-bottom:26px;line-height:1.5}
+  #onboard .perk{display:flex;gap:12px;align-items:center;margin-bottom:14px;font-size:14px}
+  #onboard .perk .pic{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+  #onboard .step{display:none}
+  #onboard .step.active{display:block;animation:fade .25s ease}
+  #onboard .field label{color:rgba(255,255,255,.85)}
+  #onboard .field input{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+  #onboard .field input::placeholder{color:rgba(255,255,255,.6)}
+  #onboard .otp{font-size:13px;opacity:.85;margin:-4px 0 14px}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#16251c;color:#fff;padding:13px 18px;border-radius:14px;font-size:13.5px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:200;opacity:0;transition:.3s;max-width:90%;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .ios-banner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:300;
+    background:#fff;border:1.5px solid var(--green);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);
+    padding:12px 12px 12px 14px;display:none;align-items:center;gap:12px;max-width:480px;margin:0 auto}
+  .ios-banner.show{display:flex;animation:fade .3s ease}
+  .ios-banner .ib-ic{width:40px;height:40px;border-radius:11px;background:var(--green);display:grid;place-items:center;flex-shrink:0}
+  .ios-banner .ib-txt{flex:1;font-size:12.5px;color:var(--ink);line-height:1.45}
+  .ios-banner .ib-txt b{color:var(--green)}
+  .ios-banner .ib-x{border:none;background:#f3dede;color:var(--ink);width:28px;height:28px;border-radius:50%;font-size:14px;flex-shrink:0;line-height:1;cursor:pointer}
+  /* dropdown limba in topbar */
+  .langmenu{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:120;display:none}
+  .langmenu.open{display:block}
+  .langmenu .lm-card{position:absolute;top:64px;right:14px;left:14px;max-width:340px;margin-left:auto;background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.25);overflow:hidden}
+  .stories{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 12px;-webkit-overflow-scrolling:touch}
+  .story-c{flex:0 0 auto;width:88px;cursor:pointer}
+  .story-c .ring{width:84px;height:84px;border-radius:50%;background:var(--green);border:3px solid var(--blue);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px;text-align:center;line-height:1.15;padding:8px;box-shadow:var(--shadow);margin:0 auto}
+  .exp-green{font-size:11px;color:#1a8a3f;font-weight:700;margin-top:4px}
+  .fcard-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:800;background:var(--gold);color:#3a2c00;box-shadow:var(--shadow);margin-top:14px;cursor:pointer}
+  .catalog .cv{background-size:cover;background-position:center}
+  .viewer{display:none;position:fixed;inset:0;background:#0a0a0a;z-index:90;flex-direction:column}
+  .viewer.active{display:flex}
+  .viewer .v-prog{position:absolute;top:calc(8px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:6px;z-index:5}
+  .viewer .v-prog i{flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:3px;overflow:hidden}
+  .viewer .v-prog i b{display:block;height:100%;width:0;background:#fff}
+  .viewer .v-top{position:absolute;top:calc(20px + env(safe-area-inset-top));left:0;right:0;display:flex;align-items:center;gap:10px;padding:6px 14px;color:#fff;z-index:6}
+  .viewer .v-top h3{margin:0;font-size:15px;flex:1;font-weight:700}
+  .viewer .v-close{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.22);border:none;color:#fff;font-size:18px;cursor:pointer}
+  .viewer .v-img{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .viewer .v-img img{max-width:100%;max-height:100%;object-fit:contain}
+  .viewer .v-nav{position:absolute;top:70px;bottom:120px;left:0;right:0;display:flex;z-index:4}
+  .viewer .v-nav span{flex:1;cursor:pointer}
+  .viewer .v-share{position:absolute;bottom:0;left:0;right:0;padding:12px 12px calc(18px + env(safe-area-inset-bottom));display:flex;gap:9px;justify-content:center;z-index:6;background:linear-gradient(0deg,rgba(0,0,0,.65),transparent)}
+  .viewer .v-share button{flex:1;max-width:92px;border:none;border-radius:13px;padding:10px 4px;font-size:11px;font-weight:700;color:#fff;display:grid;gap:4px;justify-items:center;cursor:pointer}
+  .viewer .v-share .ico{font-size:18px;line-height:1}
+  .sh-wa{background:#25D366}.sh-fb{background:#1877F2}.sh-mail{background:#c0392b}.sh-other{background:#444}
+  #card-qr{display:grid;place-items:center}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboard">
+  <div class="ob-inner">
+    <div class="step active" data-ob="1">
+      <div class="ob-logo">F</div>
+      <h1>Flana Club</h1>
+      <p class="sub2" data-i18n="welcomeSub">Cardul tău de fidelitate digital. Strânge puncte la fiecare cumpărătură și transformă-le în vouchere.</p>
+      <div class="perk"><span class="pic">🎁</span><span data-i18n="perkBonus">50 puncte bonus la înscriere</span></div>
+      <div class="perk"><span class="pic">🏷️</span><span data-i18n="perkPromos">Promoțiile zilei, direct pe telefon</span></div>
+      <div class="perk"><span class="pic">💳</span><span data-i18n="perkCard">Card digital — îl scanezi la casă</span></div>
+      <div class="perk"><span class="pic">🎂</span><span data-i18n="perkBday">100 puncte cadou de ziua ta</span></div>
+      <br>
+      <button class="btn gold" onclick="obNext(2)" data-i18n="createAccount">Creează cont</button>
+      <div class="note" style="color:rgba(255,255,255,.75)" data-i18n="demoNote">Demo — datele rămân doar pe acest telefon.</div>
+    </div>
+    <div class="step" data-ob="2">
+      <div class="ob-logo">📱</div>
+      <h1 data-i18n="obPhoneTitle">Numărul tău</h1>
+      <p class="sub2" data-i18n="obPhoneSub">Îți trimitem un cod prin SMS ca să-ți confirmăm contul.</p>
+      <div class="field"><label data-i18n="phoneLabel">Număr de telefon</label><input id="ob-phone" type="tel" inputmode="tel" value="0712 345 678"></div>
+      <button class="btn gold" onclick="obSendOtp()" data-i18n="sendCode">Trimite codul</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="obNext(1)" data-i18n="back">Înapoi</button>
+    </div>
+    <div class="step" data-ob="3">
+      <div class="ob-logo">🔑</div>
+      <h1 data-i18n="otpTitle">Cod de confirmare</h1>
+      <p class="otp"><span data-i18n="otpHint">Cod trimis (demo): folosește</span> <b id="ob-otpcode">1234</b></p>
+      <div class="field"><label data-i18n="codeLabel">Cod din SMS</label><input id="ob-otp" type="tel" inputmode="numeric" placeholder="____" maxlength="4"></div>
+      <button class="btn gold" onclick="obVerify()" data-i18n="confirm">Confirmă</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="obNext(2)" data-i18n="back">Înapoi</button>
+    </div>
+    <div class="step" data-ob="4">
+      <div class="ob-logo">👋</div>
+      <h1 data-i18n="profileTitle">Bine ai venit!</h1>
+      <p class="sub2" data-i18n="profileSub">Completează profilul ca să primești oferte relevante și bonusul aniversar.</p>
+      <div class="field"><label data-i18n="nameLabel">Nume</label><input id="ob-name" type="text" value="Maria"></div>
+      <div class="field"><label data-i18n="emailOpt">Email (opțional)</label><input id="ob-email" type="email"></div>
+      <div class="field"><label data-i18n="bdayOpt">Data nașterii (opțional)</label><input id="ob-bday" type="date"></div>
+      <button class="btn gold" onclick="obFinish()" data-i18n="activateCard">Activează cardul 🎉</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app" style="display:none">
+  <div class="topbar">
+    <div class="row">
+      <div class="brand"><div class="logo">F</div><div>Flana Club<small data-i18n="appTag">Magazinele din cartierul tău</small></div></div>
+      <div class="tb-actions">
+        <button class="iconbtn" onclick="openLangMenu()" title="Limbă"><span class="lang-cur" id="lang-cur">RO</span></button>
+        <button class="iconbtn" onclick="go('profile');setTimeout(function(){openSub('s-notif')},150)">🔔<span class="dot" id="bell-dot"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <section class="screen active" id="s-home">
+    <div class="stories" id="stories"></div>
+    <div class="loyalty">
+      <div class="lc-top"><div><div class="name" id="hi-name">Salut!</div>
+        <div class="pts"><span id="pts-val">0</span> <small data-i18n="pointsWord">puncte</small></div></div>
+        <span class="tier" id="tier">Membru</span></div>
+      <div class="qrwrap"><div id="qrcode"></div><div class="cardno" id="cardno">FL-0000-0000</div></div>
+      <div class="name" id="card-hint" style="text-align:center;margin-top:8px;opacity:.85;font-size:11.5px;position:relative;z-index:2" data-i18n="cardHint">Arată codul la casă pentru a acumula puncte</div>
+    </div>
+    <div class="progress-card">
+      <div class="pl"><span data-i18n="nextVoucher">Următorul voucher</span><b id="prog-label">—</b></div>
+      <div class="bar"><span id="prog-bar" style="width:0%"></span></div>
+      <div class="next" id="prog-next">—</div>
+    </div>
+    <div class="quick">
+      <button onclick="go('promo')"><span class="ic">🏷️</span><span data-i18n="qPromo">Promoțiile zilei</span></button>
+      <button onclick="go('rewards')"><span class="ic">🎟️</span><span data-i18n="qVouchers">Voucherele mele</span></button>
+      <button onclick="simScan()"><span class="ic">🛒</span><span data-i18n="qScan">Simulează scanare</span></button>
+    </div>
+    <button class="fcard-btn" onclick="openCard()">💳 <span data-i18n="flanaCardBtn">Flana Club Card</span></button>
+    <h2 class="sec" data-i18n="catalogsTitle">📖 Cataloage Flana cu promoții</h2>
+    <div class="catalogs" id="catalogs"></div>
+    <h2 class="sec" data-i18n="missionsTitle">🎯 Misiunile tale</h2>
+    <div class="card" id="missions-home"></div>
+    <h2 class="sec" data-i18n="todayTitle">🔥 Astăzi la reducere</h2>
+    <div class="card" id="promo-home"></div>
+    <button class="btn ghost" style="margin-top:12px" onclick="go('promo')" data-i18n="seeAllPromos">Vezi toate promoțiile</button>
+  </section>
+
+  <!-- PROMO -->
+  <section class="screen" id="s-promo">
+    <h2 class="sec" style="margin-top:2px" data-i18n="navPromo">Promoții</h2>
+    <div class="tabs">
+      <button class="on" data-pt="azi" onclick="promoTab('azi')" data-i18n="promoTabToday">Azi</button>
+      <button data-pt="sapt" onclick="promoTab('sapt')" data-i18n="promoTabWeek">Săptămâna</button>
+      <button data-pt="app" onclick="promoTab('app')" data-i18n="promoTabApp">Exclusiv în app</button>
+    </div>
+    <div class="card" id="promo-list"></div>
+    <div class="note" data-i18n="promoNote">Promoțiile sunt orientative (demo). În producție vin din panoul de administrare, per magazin.</div>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen" id="s-map">
+    <h2 class="sec" style="margin-top:2px" data-i18n="storesTitle">Magazine Flana — Arad</h2>
+    <div class="card" id="store-list"></div>
+    <div class="note" data-i18n="storesNote">Locațiile sunt exemple pentru demo. „Direcții” deschide Google Maps.</div>
+  </section>
+
+  <!-- REWARDS -->
+  <section class="screen" id="s-rewards">
+    <h2 class="sec" style="margin-top:2px" data-i18n="vouchersTitle">🎟️ Vouchere disponibile</h2>
+    <div class="card" id="voucher-list"></div>
+    <h2 class="sec" data-i18n="missionsActive">🎯 Misiuni active</h2>
+    <div class="card" id="missions-list"></div>
+    <h2 class="sec" data-i18n="wheelTitle">🎡 Roata recompenselor</h2>
+    <div class="card" style="padding:16px;text-align:center">
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted)" data-i18n="wheelDesc">După fiecare 3 cumpărături primești o învârtire gratuită.</p>
+      <div id="wheel-emoji" style="font-size:46px;margin-bottom:10px">🎡</div>
+      <button class="btn gold" id="wheel-btn" onclick="spinWheel()" data-i18n="spin">Învârte roata</button>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="screen" id="s-profile">
+    <div class="prof-head">
+      <div class="av" id="pf-av">M</div>
+      <h3 id="pf-name">Membru Flana</h3>
+      <p id="pf-phone">—</p>
+      <span class="pill" id="pf-tier">Membru</span>
+    </div>
+    <h2 class="sec" data-i18n="historyTitle">Istoric puncte</h2>
+    <div class="card" id="history-list"></div>
+    <h2 class="sec" data-i18n="secAccount">Cont & setări</h2>
+    <div class="card">
+      <div class="listrow" onclick="openLangMenu()"><span class="l"><span class="ri">🌐</span><span data-i18n="langRow">Limbă</span></span><span class="r" id="lang-name">Română</span></div>
+      <div class="listrow" onclick="openSub('s-notif')"><span class="l"><span class="ri">🔔</span><span data-i18n="notifRow">Notificări push</span></span><span class="r" id="notif-state">—</span></div>
+      <div class="listrow" onclick="openSub('s-privacy')"><span class="l"><span class="ri">🔒</span><span data-i18n="privacyRow">Setări de confidențialitate</span></span><span class="r">›</span></div>
+      <div class="listrow" onclick="openSub('s-cards')"><span class="l"><span class="ri">💳</span><span data-i18n="cardsRow">Gestionare carduri</span></span><span class="r" id="cards-count">—</span></div>
+      <div class="listrow" onclick="openSub('s-rate')"><span class="l"><span class="ri">⭐</span><span data-i18n="rateRow">Evaluează magazinul</span></span><span class="r">›</span></div>
+    </div>
+    <h2 class="sec" data-i18n="secLegal">Informații legale</h2>
+    <div class="card">
+      <div class="listrow" onclick="openSub('s-terms')"><span class="l"><span class="ri">📋</span><span data-i18n="termsRow">Termeni și condiții</span></span><span class="r">›</span></div>
+      <div class="listrow" onclick="openSub('s-policy')"><span class="l"><span class="ri">🛡️</span><span data-i18n="privacyPolicyRow">Politica de confidențialitate</span></span><span class="r">›</span></div>
+      <div class="listrow" onclick="showRules()"><span class="l"><span class="ri">📊</span><span data-i18n="rulesRow">Reguli program (1 leu = 1 punct)</span></span><span class="r">›</span></div>
+    </div>
+    <div id="acct-box" style="margin-top:14px"></div>
+    <button class="btn danger" style="margin-top:14px" onclick="logout()" data-i18n="logoutBtn">Deconectare</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="resetDemo()" data-i18n="resetBtn">Resetează demo</button>
+    <div class="note" data-i18n="ver">Flana Club — versiune demo (MVP / PWA). v2.0</div>
+  </section>
+
+  <nav class="nav">
+    <button class="on" data-nav="home" onclick="go('home')"><span class="ic">🏠</span><span data-i18n="navHome">Acasă</span></button>
+    <button data-nav="promo" onclick="go('promo')"><span class="ic">🏷️</span><span data-i18n="navPromo">Promoții</span></button>
+    <button data-nav="map" onclick="go('map')"><span class="ic">📍</span><span data-i18n="navMap">Magazine</span></button>
+    <button data-nav="rewards" onclick="go('rewards')"><span class="ic">🎟️</span><span data-i18n="navRewards">Recompense</span></button>
+    <button data-nav="profile" onclick="go('profile')"><span class="ic">👤</span><span data-i18n="navProfile">Profil</span></button>
+  </nav>
+</div>
+
+<!-- SUB: Notificări -->
+<div class="sub" id="s-notif"><div class="sub-bar"><button class="back" onclick="closeSub()">‹</button><h2 data-i18n="notifRow">Notificări push</h2></div>
+  <div class="sub-body">
+    <div class="consent-box">
+      <div class="consent-row"><span data-i18n="notifTitle">Activează notificările push</span><button class="toggle" id="tg-notif" onclick="toggleNotif()"></button></div>
+    </div>
+    <p class="note" data-i18n="notifInfo">Primești doar mesaje utile: puncte acordate, voucher disponibil, oferta zilei. Poți opri oricând notificările.</p>
+  </div>
+</div>
+
+<!-- SUB: Confidențialitate -->
+<div class="sub" id="s-privacy"><div class="sub-bar"><button class="back" onclick="closeSub()">‹</button><h2 data-i18n="privacyRow">Setări de confidențialitate</h2></div>
+  <div class="sub-body">
+    <p class="note" style="text-align:left" data-i18n="consentText">Îți cerem consimțământul pentru prelucrarea datelor cu caracter personal. Poți accepta sau respinge fiecare scop. Datele strict necesare funcționării contului sunt obligatorii.</p>
+    <div class="consent-box" id="consent-list"></div>
+    <button class="btn" onclick="consentAll(true)" data-i18n="acceptAll">Acceptă toate</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="consentAll(false)" data-i18n="rejectAll">Respinge tot</button>
+    <p class="note" id="consent-status"></p>
+  </div>
+</div>
+
+<!-- SUB: Carduri -->
+<div class="sub" id="s-cards"><div class="sub-bar"><button class="back" onclick="closeSub()">‹</button><h2 data-i18n="cardsRow">Gestionare carduri</h2></div>
+  <div class="sub-body">
+    <div class="card" id="cards-list" style="margin-bottom:14px"></div>
+    <button class="btn" id="addcard-btn" onclick="addCard()" data-i18n="addCard">+ Adaugă card</button>
+    <p class="note" data-i18n="cardsInfo">Poți avea până la 3 carduri (ex. pentru membri ai familiei). Fiecare card are un cod QR unic.</p>
+  </div>
+</div>
+
+<!-- SUB: Evaluează -->
+<div class="sub" id="s-rate"><div class="sub-bar"><button class="back" onclick="closeSub()">‹</button><h2 data-i18n="rateRow">Evaluează magazinul</h2></div>
+  <div class="sub-body">
+    <div class="field"><label data-i18n="rateChooseStore">Alege magazinul</label><select id="rate-store"></select></div>
+    <div class="field"><label data-i18n="yourRating">Evaluarea ta</label><div class="stars" id="rate-stars"></div></div>
+    <div class="field"><label data-i18n="comment">Comentariu (opțional)</label><textarea id="rate-comment" rows="4"></textarea></div>
+    <button class="btn" onclick="sendRating()" data-i18n="sendRating">Trimite evaluarea</button>
+  </div>
+</div>
+
+<!-- SUB: Termeni -->
+<div class="sub" id="s-terms"><div class="sub-bar"><button class="back" onclick="closeSub()">‹</button><h2 data-i18n="termsRow">Termeni și condiții</h2></div>
+  <div class="sub-body legal" id="terms-body"></div>
+</div>
+
+<!-- SUB: Politica -->
+<div class="sub" id="s-policy"><div class="sub-bar"><button class="back" onclick="closeSub()">‹</button><h2 data-i18n="privacyPolicyRow">Politica de confidențialitate</h2></div>
+  <div class="sub-body legal" id="policy-body"></div>
+</div>
+
+<!-- VIEWER cataloage/oferte -->
+<div class="viewer" id="s-viewer">
+  <div class="v-prog" id="vw-prog"></div>
+  <div class="v-top"><h3 id="vw-title"></h3><button class="v-close" onclick="closeViewer()">✕</button></div>
+  <div class="v-nav"><span onclick="viewPrev()"></span><span onclick="viewNext()"></span></div>
+  <div class="v-img"><img id="vw-img" alt=""></div>
+  <div class="v-share">
+    <button class="sh-wa" onclick="shareTo('wa')"><span class="ico">🟢</span><span data-i18n="shareWhatsApp">WhatsApp</span></button>
+    <button class="sh-fb" onclick="shareTo('fb')"><span class="ico">f</span><span data-i18n="shareFacebook">Facebook</span></button>
+    <button class="sh-mail" onclick="shareTo('mail')"><span class="ico">✉</span><span data-i18n="shareEmail">Email</span></button>
+    <button class="sh-other" onclick="shareTo('other')"><span class="ico">⋯</span><span data-i18n="shareOther">Altele</span></button>
+  </div>
+</div>
+
+<!-- CARD QR fullscreen -->
+<div class="sub" id="s-card"><div class="sub-bar"><button class="back" onclick="closeSub()">‹</button><h2 data-i18n="cardTitle">Flana Club Card</h2></div>
+  <div class="sub-body" style="text-align:center">
+    <div style="background:linear-gradient(135deg,#a4161a,#e63946);border-radius:22px;padding:22px;color:#fff;box-shadow:var(--shadow)">
+      <div style="font-weight:800;font-size:22px;margin-bottom:4px">Flana Club Card</div>
+      <div id="card-name" style="font-size:13px;opacity:.9;margin-bottom:14px"></div>
+      <div style="background:#fff;border-radius:16px;padding:16px;display:grid;place-items:center"><div id="card-qr"></div></div>
+      <div id="card-no" style="margin-top:12px;letter-spacing:2px;font-weight:700"></div>
+    </div>
+    <p class="note" data-i18n="cardSub">Arată acest cod la casă</p>
+  </div>
+</div>
+
+<!-- Language menu -->
+<div class="langmenu" id="langmenu" onclick="if(event.target===this)closeLangMenu()">
+  <div class="lm-card card langlist" id="langlist"></div>
+</div>
+
+<div class="ios-banner" id="iosBanner">
+  <div class="ib-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg></div>
+  <div class="ib-txt" id="ios-banner-txt">Instalează <b>Flana Club</b> pe iPhone: apasă <b>Partajează</b>, apoi <b>Adaugă pe ecranul principal</b>.</div>
+  <button class="ib-x" onclick="dismissIos()">✕</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+/* ============ DATE ============ */
+var VOUCHERS=[{id:'v7',cost:150,value:'7 lei',emoji:'7'},{id:'v15',cost:300,value:'15 lei',emoji:'15'},{id:'v30',cost:500,value:'30 lei',emoji:'30'}];
+var SETTINGS={welcomeBonus:50,profileBonus:30,pointsPerLeu:1};
+var PROMOS={
+ azi:[{ic:'🥛',n:'Lapte Zuzu 1.5% 1L',d:'Oferta zilei',now:'4.99',old:'6.49',b:'',exp:2},
+  {ic:'🍗',n:'Piept de pui 1kg',d:'Doar azi · stoc limitat',now:'21.90',old:'27.50',b:'',exp:1},
+  {ic:'☕',n:'Cafea Jacobs 250g',d:'Happy Hour 13–16',now:'17.49',old:'21.99',b:'hour',exp:7},
+  {ic:'🍞',n:'Pâine de casă 500g',d:'Produsul vedetă',now:'3.20',old:'4.10',b:'',exp:1},
+  {ic:'🥣',n:'Iaurt grecesc 400g',d:'Răcoritor',now:'4.49',old:'5.90',b:'',exp:3},
+  {ic:'🍌',n:'Banane 1kg',d:'Fruct proaspăt',now:'5.49',old:'6.99',b:'',exp:4},
+  {ic:'🍅',n:'Roșii 1kg',d:'Legume de sezon',now:'6.90',old:'8.50',b:'',exp:3},
+  {ic:'🧀',n:'Telemea de vacă 300g',d:'La cutie',now:'9.90',old:'12.40',b:'',exp:5},
+  {ic:'💧',n:'Apă plată 2L',d:'Pachet',now:'1.99',old:'2.60',b:'',exp:30},
+  {ic:'🧈',n:'Unt 200g',d:'82% grăsime',now:'7.90',old:'9.50',b:'',exp:6},
+  {ic:'🥔',n:'Cartofi 2kg',d:'Sac',now:'5.99',old:'7.80',b:'',exp:10},
+  {ic:'🌭',n:'Salam Victoria 300g',d:'Feliat',now:'8.49',old:'10.90',b:'',exp:5},
+  {ic:'🍺',n:'Bere Timișoreana 0.5L',d:'Doză',now:'2.79',old:'3.50',b:'',exp:20},
+  {ic:'🧼',n:'Detergent vase 500ml',d:'Lămâie',now:'5.49',old:'7.20',b:'',exp:40}],
+ sapt:[{ic:'🧀',n:'Cașcaval Hochland 300g',d:'Promoția săptămânii',now:'18.90',old:'23.50',b:'',exp:8},
+  {ic:'🍝',n:'Paste Barilla 500g',d:'Cumperi 2, puncte duble',now:'5.49',old:'6.99',b:'',exp:14},
+  {ic:'🧴',n:'Detergent Ariel 1.1L',d:'Reducere de weekend',now:'24.90',old:'32.00',b:'',exp:14},
+  {ic:'🍫',n:'Ciocolată Milka 100g',d:'Toată săptămâna',now:'4.29',old:'5.50',b:'',exp:12},
+  {ic:'🛢️',n:'Ulei floarea-soarelui 1L',d:'Esențial',now:'8.49',old:'10.20',b:'',exp:14},
+  {ic:'🍚',n:'Orez bob lung 1kg',d:'Bază',now:'6.49',old:'7.90',b:'',exp:14},
+  {ic:'🧂',n:'Zahăr tos 1kg',d:'Pentru cofetărie',now:'4.29',old:'5.30',b:'',exp:14},
+  {ic:'🌾',n:'Făină 000 1kg',d:'Pentru copt',now:'2.99',old:'3.80',b:'',exp:14},
+  {ic:'☕',n:'Cafea Lavazza 250g',d:'Boabe măcinate',now:'21.90',old:'26.50',b:'',exp:13},
+  {ic:'🐟',n:'Conservă ton 160g',d:'În ulei',now:'5.99',old:'7.40',b:'',exp:14},
+  {ic:'🧃',n:'Suc portocale 1L',d:'100% fruct',now:'6.49',old:'7.99',b:'',exp:9},
+  {ic:'🍪',n:'Biscuiți Petit Beurre 200g',d:'Clasic',now:'3.49',old:'4.40',b:'',exp:13},
+  {ic:'🧴',n:'Șampon 400ml',d:'Pentru păr normal',now:'19.90',old:'24.90',b:'',exp:14},
+  {ic:'🧻',n:'Hârtie igienică 10 role',d:'3 straturi',now:'18.90',old:'23.00',b:'',exp:14}],
+ app:[{ic:'🥚',n:'Ouă M 10 buc',d:'Doar pentru membri',now:'9.90',old:'13.20',b:'app',exp:6},
+  {ic:'🍎',n:'Mere roșii 1kg',d:'Exclusiv în aplicație',now:'3.49',old:'4.99',b:'app',exp:7},
+  {ic:'🧃',n:'Suc Cappy 1L',d:'Cupon din app',now:'5.99',old:'7.49',b:'app',exp:9},
+  {ic:'🥩',n:'Ceafă de porc 1kg',d:'Membri VIP · puncte triple',now:'26.90',old:'33.00',b:'app',exp:2},
+  {ic:'🧀',n:'Mozzarella 125g',d:'Pentru pizza',now:'4.49',old:'5.80',b:'app',exp:5},
+  {ic:'🐠',n:'File de somon 200g',d:'Proaspăt',now:'24.90',old:'29.90',b:'app',exp:2},
+  {ic:'🫒',n:'Măsline Kalamata 300g',d:'La borcan',now:'8.90',old:'11.20',b:'app',exp:20},
+  {ic:'🍫',n:'Nutella 350g',d:'Cremă de alune',now:'15.90',old:'19.50',b:'app',exp:30},
+  {ic:'🥣',n:'Cereale 375g',d:'Mic dejun',now:'9.90',old:'12.40',b:'app',exp:25},
+  {ic:'🥤',n:'Cola 2L',d:'Răcoritoare',now:'7.49',old:'9.20',b:'app',exp:40},
+  {ic:'🍕',n:'Pizza congelată 350g',d:'Quattro formaggi',now:'11.90',old:'14.50',b:'app',exp:60},
+  {ic:'🍦',n:'Înghețată 1L',d:'Vanilie',now:'12.90',old:'15.90',b:'app',exp:90},
+  {ic:'🫘',n:'Cafea boabe 1kg',d:'Pentru espressor',now:'54.90',old:'64.00',b:'app',exp:120},
+  {ic:'🍷',n:'Vin roșu 0.75L',d:'Fetească Neagră',now:'27.90',old:'33.50',b:'app',exp:200}]
+};
+var STORES=[
+ {n:'Flana Aradul Nou',a:'Str. 6 Vânători 14, Arad',t:'0257 210 111',o:'07:00 – 22:00',lat:46.1659,lng:21.3206},
+ {n:'Flana Micălaca',a:'Bd. Iuliu Maniu 52, Arad',t:'0257 210 112',o:'07:00 – 23:00',lat:46.1721,lng:21.3540},
+ {n:'Flana Alfa',a:'Str. Lucian Blaga 4, Arad',t:'0257 210 113',o:'08:00 – 22:00',lat:46.1850,lng:21.3120},
+ {n:'Flana Confecții',a:'Calea Aurel Vlaicu 120, Arad',t:'0257 210 114',o:'07:00 – 21:00',lat:46.1773,lng:21.3389},
+ {n:'Flana Grădiște',a:'Str. Ogorului 28, Arad',t:'0257 210 115',o:'07:30 – 22:00',lat:46.1540,lng:21.3260}
+];
+var MISSIONS=[{id:'m1',ic:'🛒',goal:3,rew:'+60p'},{id:'m2',ic:'🗂️',goal:3,rew:'+40p'},{id:'m3',ic:'📲',goal:1,rew:'+30p'}];
+/* Cataloage (3 locuri editabile; url completat de admin) */
+var CATALOGS=[{key:'catW',cls:'',imgs:['cat_w_1.png','cat_w_2.png']},{key:'catWE',cls:'c2',imgs:['cat_we_1.png','cat_we_2.png']},{key:'catM',cls:'c3',imgs:['cat_m_1.png','cat_m_2.png']}];
+var STORIES=[{key:'s20',imgs:['st_s20_1.png','st_s20_2.png']},{key:'s35',imgs:['st_s35_1.png','st_s35_2.png']},{key:'snew',imgs:['st_snew_1.png','st_snew_2.png']}];
+
+var LANGS=[['ro','🇷🇴','Română'],['en','🇬🇧','English'],['hu','🇭🇺','Magyar'],['it','🇮🇹','Italiano'],['de','🇩🇪','Deutsch'],['sr','🇷🇸','Srpski'],['bg','🇧🇬','Български']];
+
+/* ============ I18N ============ */
+var I18N={
+ ro:{appTag:"Magazinele din cartierul tău",navHome:"Acasă",navPromo:"Promoții",navMap:"Magazine",navRewards:"Recompense",navProfile:"Profil",
+  pointsWord:"puncte",cardHint:"Arată codul la casă pentru a acumula puncte",nextVoucher:"Următorul voucher",qPromo:"Promoțiile zilei",qVouchers:"Voucherele mele",qScan:"Simulează scanare",
+  catalogsTitle:"📖 Cataloage Flana cu promoții",missionsTitle:"🎯 Misiunile tale",todayTitle:"🔥 Astăzi la reducere",seeAllPromos:"Vezi toate promoțiile",
+  promoTabToday:"Azi",promoTabWeek:"Săptămâna",promoTabApp:"Exclusiv în app",promoNote:"Promoțiile sunt orientative (demo). În producție vin din panoul de administrare, per magazin.",
+  storesTitle:"Magazine Flana — Arad",storesNote:"Locațiile sunt exemple pentru demo. „Direcții” deschide Google Maps.",
+  vouchersTitle:"🎟️ Vouchere disponibile",missionsActive:"🎯 Misiuni active",wheelTitle:"🎡 Roata recompenselor",wheelDesc:"După fiecare 3 cumpărături primești o învârtire gratuită.",spin:"Învârte roata",
+  historyTitle:"Istoric puncte",secAccount:"Cont & setări",secLegal:"Informații legale",
+  langRow:"Limbă",notifRow:"Notificări push",privacyRow:"Setări de confidențialitate",cardsRow:"Gestionare carduri",rateRow:"Evaluează magazinul",termsRow:"Termeni și condiții",privacyPolicyRow:"Politica de confidențialitate",rulesRow:"Reguli program (1 leu = 1 punct)",
+  logoutBtn:"Deconectare",resetBtn:"Resetează demo",ver:"Flana Club — versiune demo (MVP / PWA). v2.0",noActivity:"Încă nu ai activitate. Simulează o scanare pe ecranul Acasă.",
+  accCard:"Card",accPhone:"Telefon",accEmail:"Email",accPurchases:"Total cumpărături",
+  notifTitle:"Activează notificările push",notifInfo:"Primești doar mesaje utile: puncte acordate, voucher disponibil, oferta zilei. Poți opri oricând notificările.",notifOnState:"Activate",notifOffState:"Dezactivate",
+  consentText:"Îți cerem consimțământul pentru prelucrarea datelor cu caracter personal. Poți accepta sau respinge fiecare scop. Datele strict necesare funcționării contului sunt obligatorii.",acceptAll:"Acceptă toate",rejectAll:"Respinge tot",
+  cardsInfo:"Poți avea până la 3 carduri (ex. pentru membri ai familiei). Fiecare card are un cod QR unic.",addCard:"+ Adaugă card",cardLimit:"Ai atins limita de 3 carduri.",cardLabel:"Card",cardActiveTag:"Principal",
+  rateChooseStore:"Alege magazinul",yourRating:"Evaluarea ta",comment:"Comentariu (opțional)",sendRating:"Trimite evaluarea",rateThanks:"Mulțumim pentru evaluare!",rateNeedStars:"Selectează un număr de stele.",
+  officialRoNote:"Versiunea oficială și obligatorie din punct de vedere juridic este în limba română.",
+  welcomeSub:"Cardul tău de fidelitate digital. Strânge puncte la fiecare cumpărătură și transformă-le în vouchere.",perkBonus:"50 puncte bonus la înscriere",perkPromos:"Promoțiile zilei, direct pe telefon",perkCard:"Card digital — îl scanezi la casă",perkBday:"100 puncte cadou de ziua ta",createAccount:"Creează cont",demoNote:"Demo — datele rămân doar pe acest telefon.",
+  obPhoneTitle:"Numărul tău",obPhoneSub:"Îți trimitem un cod prin SMS ca să-ți confirmăm contul.",phoneLabel:"Număr de telefon",sendCode:"Trimite codul",back:"Înapoi",otpTitle:"Cod de confirmare",otpHint:"Cod trimis (demo): folosește",codeLabel:"Cod din SMS",confirm:"Confirmă",profileTitle:"Bine ai venit!",profileSub:"Completează profilul ca să primești oferte relevante și bonusul aniversar.",nameLabel:"Nume",emailOpt:"Email (opțional)",bdayOpt:"Data nașterii (opțional)",activateCard:"Activează cardul 🎉",
+  hello:"Salut",tierMember:"Membru",tierGold:"Gold",tierVip:"VIP",open:"Deschis",closed:"Închis",directions:"🧭 Direcții",call:"📞 Sună",
+  activate:"Activează",blocked:"Blocat",catalogView:"Vezi catalogul",catW:"Oferte săptămânale",catWE:"Oferte weekend",catM:"Catalog lunar",catalogToast:"Catalogul se va deschide aici (PDF/online). Locul este pregătit pentru administrare.",
+  logoutConfirm:"Sigur te deconectezi?",resetConfirm:"Resetezi tot demo-ul?",rulesMsg:"1 leu = 1 punct. Punctele expiră în 12 luni. Vouchere: 150p=7lei, 300p=15lei, 500p=30lei.",notifEnabled:"Notificările au fost activate.",notifDisabled:"Notificările au fost dezactivate.",notifBlocked:"Notificările sunt blocate din setările telefonului.",
+  consentSaved:"Preferințele de confidențialitate au fost salvate."},
+ en:{appTag:"Your neighborhood stores",navHome:"Home",navPromo:"Offers",navMap:"Stores",navRewards:"Rewards",navProfile:"Profile",
+  pointsWord:"points",cardHint:"Show the code at checkout to earn points",nextVoucher:"Next voucher",qPromo:"Today's offers",qVouchers:"My vouchers",qScan:"Simulate scan",
+  catalogsTitle:"📖 Flana offer catalogs",missionsTitle:"🎯 Your missions",todayTitle:"🔥 On sale today",seeAllPromos:"See all offers",
+  promoTabToday:"Today",promoTabWeek:"This week",promoTabApp:"App exclusive",promoNote:"Offers are illustrative (demo). In production they come from the admin panel, per store.",
+  storesTitle:"Flana stores — Arad",storesNote:"Locations are demo examples. „Directions” opens Google Maps.",
+  vouchersTitle:"🎟️ Available vouchers",missionsActive:"🎯 Active missions",wheelTitle:"🎡 Rewards wheel",wheelDesc:"After every 3 purchases you get a free spin.",spin:"Spin the wheel",
+  historyTitle:"Points history",secAccount:"Account & settings",secLegal:"Legal information",
+  langRow:"Language",notifRow:"Push notifications",privacyRow:"Privacy settings",cardsRow:"Manage cards",rateRow:"Rate the store",termsRow:"Terms & Conditions",privacyPolicyRow:"Privacy Policy",rulesRow:"Program rules (1 RON = 1 point)",
+  logoutBtn:"Log out",resetBtn:"Reset demo",ver:"Flana Club — demo version (MVP / PWA). v2.0",noActivity:"No activity yet. Simulate a scan on the Home screen.",
+  accCard:"Card",accPhone:"Phone",accEmail:"Email",accPurchases:"Total purchases",
+  notifTitle:"Enable push notifications",notifInfo:"You only get useful messages: points earned, voucher available, offer of the day. You can turn them off anytime.",notifOnState:"On",notifOffState:"Off",
+  consentText:"We ask for your consent to process personal data. You can accept or reject each purpose. Data strictly necessary for the account is mandatory.",acceptAll:"Accept all",rejectAll:"Reject all",
+  cardsInfo:"You can have up to 3 cards (e.g. for family members). Each card has a unique QR code.",addCard:"+ Add card",cardLimit:"You reached the limit of 3 cards.",cardLabel:"Card",cardActiveTag:"Primary",
+  rateChooseStore:"Choose the store",yourRating:"Your rating",comment:"Comment (optional)",sendRating:"Send rating",rateThanks:"Thank you for your rating!",rateNeedStars:"Please select a star rating.",
+  officialRoNote:"The official, legally binding version is in Romanian.",
+  welcomeSub:"Your digital loyalty card. Earn points on every purchase and turn them into vouchers.",perkBonus:"50 bonus points on sign-up",perkPromos:"Daily offers, right on your phone",perkCard:"Digital card — scan it at checkout",perkBday:"100 points as a birthday gift",createAccount:"Create account",demoNote:"Demo — data stays only on this phone.",
+  obPhoneTitle:"Your number",obPhoneSub:"We'll send a code by SMS to confirm your account.",phoneLabel:"Phone number",sendCode:"Send code",back:"Back",otpTitle:"Confirmation code",otpHint:"Code sent (demo): use",codeLabel:"SMS code",confirm:"Confirm",profileTitle:"Welcome!",profileSub:"Complete your profile to get relevant offers and the birthday bonus.",nameLabel:"Name",emailOpt:"Email (optional)",bdayOpt:"Date of birth (optional)",activateCard:"Activate card 🎉",
+  hello:"Hi",tierMember:"Member",tierGold:"Gold",tierVip:"VIP",open:"Open",closed:"Closed",directions:"🧭 Directions",call:"📞 Call",
+  activate:"Activate",blocked:"Locked",catalogView:"View catalog",catW:"Weekly offers",catWE:"Weekend offers",catM:"Monthly catalog",catalogToast:"The catalog will open here (PDF/online). The slot is ready for administration.",
+  logoutConfirm:"Are you sure you want to log out?",resetConfirm:"Reset the whole demo?",rulesMsg:"1 RON = 1 point. Points expire in 12 months. Vouchers: 150p=7 RON, 300p=15 RON, 500p=30 RON.",notifEnabled:"Notifications enabled.",notifDisabled:"Notifications disabled.",notifBlocked:"Notifications are blocked in your phone settings.",
+  consentSaved:"Privacy preferences saved."},
+ hu:{appTag:"A környékbeli üzleteid",navHome:"Főoldal",navPromo:"Ajánlatok",navMap:"Üzletek",navRewards:"Jutalmak",navProfile:"Profil",
+  pointsWord:"pont",cardHint:"Mutasd a kódot a kasszánál a pontokért",nextVoucher:"Következő utalvány",qPromo:"Napi ajánlatok",qVouchers:"Utalványaim",qScan:"Beolvasás szimulálása",
+  catalogsTitle:"📖 Flana akciós katalógusok",missionsTitle:"🎯 Küldetéseid",todayTitle:"🔥 Ma akciós",seeAllPromos:"Összes ajánlat",
+  promoTabToday:"Ma",promoTabWeek:"A hét",promoTabApp:"App exkluzív",promoNote:"Az ajánlatok tájékoztató jellegűek (demó). Élesben az adminfelületről jönnek, üzletenként.",
+  storesTitle:"Flana üzletek — Arad",storesNote:"A helyszínek demó példák. Az „Útvonal” a Google Mapset nyitja meg.",
+  vouchersTitle:"🎟️ Elérhető utalványok",missionsActive:"🎯 Aktív küldetések",wheelTitle:"🎡 Jutalomkerék",wheelDesc:"Minden 3 vásárlás után egy ingyenes pörgetés jár.",spin:"Pörgesd meg",
+  historyTitle:"Pontelőzmények",secAccount:"Fiók és beállítások",secLegal:"Jogi információk",
+  langRow:"Nyelv",notifRow:"Push értesítések",privacyRow:"Adatvédelmi beállítások",cardsRow:"Kártyák kezelése",rateRow:"Értékeld az üzletet",termsRow:"Általános feltételek",privacyPolicyRow:"Adatvédelmi szabályzat",rulesRow:"Program szabályok (1 lej = 1 pont)",
+  logoutBtn:"Kijelentkezés",resetBtn:"Demó visszaállítása",ver:"Flana Club — demó verzió (MVP / PWA). v2.0",noActivity:"Még nincs tevékenység. Szimulálj egy beolvasást a Főoldalon.",
+  accCard:"Kártya",accPhone:"Telefon",accEmail:"Email",accPurchases:"Összes vásárlás",
+  notifTitle:"Push értesítések bekapcsolása",notifInfo:"Csak hasznos üzeneteket kapsz: jóváírt pontok, elérhető utalvány, napi ajánlat. Bármikor kikapcsolhatod.",notifOnState:"Be",notifOffState:"Ki",
+  consentText:"Hozzájárulásodat kérjük a személyes adatok kezeléséhez. Minden célt elfogadhatsz vagy elutasíthatsz. A fiók működéséhez feltétlenül szükséges adatok kötelezőek.",acceptAll:"Mindet elfogadom",rejectAll:"Mindet elutasítom",
+  cardsInfo:"Legfeljebb 3 kártyád lehet (pl. családtagoknak). Minden kártyának egyedi QR-kódja van.",addCard:"+ Kártya hozzáadása",cardLimit:"Elérted a 3 kártyás limitet.",cardLabel:"Kártya",cardActiveTag:"Fő",
+  rateChooseStore:"Válaszd ki az üzletet",yourRating:"Értékelésed",comment:"Megjegyzés (opcionális)",sendRating:"Értékelés küldése",rateThanks:"Köszönjük az értékelést!",rateNeedStars:"Válassz csillagértékelést.",
+  officialRoNote:"A hivatalos, jogilag kötelező változat román nyelvű.",
+  welcomeSub:"Digitális hűségkártyád. Gyűjts pontot minden vásárlásnál és váltsd utalványra.",perkBonus:"50 bónuszpont regisztrációkor",perkPromos:"Napi ajánlatok a telefonodon",perkCard:"Digitális kártya — beolvasod a kasszánál",perkBday:"100 pont születésnapi ajándék",createAccount:"Fiók létrehozása",demoNote:"Demó — az adatok csak ezen a telefonon maradnak.",
+  obPhoneTitle:"A számod",obPhoneSub:"SMS-ben küldünk egy kódot a fiók megerősítéséhez.",phoneLabel:"Telefonszám",sendCode:"Kód küldése",back:"Vissza",otpTitle:"Megerősítő kód",otpHint:"Elküldött kód (demó): használd",codeLabel:"SMS kód",confirm:"Megerősítés",profileTitle:"Üdvözlünk!",profileSub:"Töltsd ki a profilod a releváns ajánlatokért és a születésnapi bónuszért.",nameLabel:"Név",emailOpt:"Email (opcionális)",bdayOpt:"Születési dátum (opcionális)",activateCard:"Kártya aktiválása 🎉",
+  hello:"Szia",tierMember:"Tag",tierGold:"Gold",tierVip:"VIP",open:"Nyitva",closed:"Zárva",directions:"🧭 Útvonal",call:"📞 Hívás",
+  activate:"Aktiválás",blocked:"Zárolt",catalogView:"Katalógus",catW:"Heti ajánlatok",catWE:"Hétvégi ajánlatok",catM:"Havi katalógus",catalogToast:"A katalógus itt nyílik meg (PDF/online). A hely készen áll az adminisztrációra.",
+  logoutConfirm:"Biztosan kijelentkezel?",resetConfirm:"Visszaállítod a teljes demót?",rulesMsg:"1 lej = 1 pont. A pontok 12 hónap után lejárnak. Utalványok: 150p=7 lej, 300p=15 lej, 500p=30 lej.",notifEnabled:"Az értesítések bekapcsolva.",notifDisabled:"Az értesítések kikapcsolva.",notifBlocked:"Az értesítések le vannak tiltva a telefon beállításaiban.",
+  consentSaved:"Az adatvédelmi beállítások mentve."},
+ it:{appTag:"I negozi del tuo quartiere",navHome:"Home",navPromo:"Offerte",navMap:"Negozi",navRewards:"Premi",navProfile:"Profilo",
+  pointsWord:"punti",cardHint:"Mostra il codice alla cassa per accumulare punti",nextVoucher:"Prossimo buono",qPromo:"Offerte del giorno",qVouchers:"I miei buoni",qScan:"Simula scansione",
+  catalogsTitle:"📖 Cataloghi offerte Flana",missionsTitle:"🎯 Le tue missioni",todayTitle:"🔥 In offerta oggi",seeAllPromos:"Vedi tutte le offerte",
+  promoTabToday:"Oggi",promoTabWeek:"Settimana",promoTabApp:"Esclusiva app",promoNote:"Le offerte sono indicative (demo). In produzione arrivano dal pannello di amministrazione, per negozio.",
+  storesTitle:"Negozi Flana — Arad",storesNote:"Le sedi sono esempi demo. „Indicazioni” apre Google Maps.",
+  vouchersTitle:"🎟️ Buoni disponibili",missionsActive:"🎯 Missioni attive",wheelTitle:"🎡 Ruota dei premi",wheelDesc:"Ogni 3 acquisti ottieni un giro gratuito.",spin:"Gira la ruota",
+  historyTitle:"Cronologia punti",secAccount:"Account e impostazioni",secLegal:"Informazioni legali",
+  langRow:"Lingua",notifRow:"Notifiche push",privacyRow:"Impostazioni privacy",cardsRow:"Gestione carte",rateRow:"Valuta il negozio",termsRow:"Termini e condizioni",privacyPolicyRow:"Informativa sulla privacy",rulesRow:"Regole programma (1 leu = 1 punto)",
+  logoutBtn:"Esci",resetBtn:"Reimposta demo",ver:"Flana Club — versione demo (MVP / PWA). v2.0",noActivity:"Ancora nessuna attività. Simula una scansione nella schermata Home.",
+  accCard:"Carta",accPhone:"Telefono",accEmail:"Email",accPurchases:"Acquisti totali",
+  notifTitle:"Attiva le notifiche push",notifInfo:"Ricevi solo messaggi utili: punti accreditati, buono disponibile, offerta del giorno. Puoi disattivarle quando vuoi.",notifOnState:"Attive",notifOffState:"Disattivate",
+  consentText:"Ti chiediamo il consenso al trattamento dei dati personali. Puoi accettare o rifiutare ogni finalità. I dati strettamente necessari all'account sono obbligatori.",acceptAll:"Accetta tutto",rejectAll:"Rifiuta tutto",
+  cardsInfo:"Puoi avere fino a 3 carte (es. per familiari). Ogni carta ha un codice QR unico.",addCard:"+ Aggiungi carta",cardLimit:"Hai raggiunto il limite di 3 carte.",cardLabel:"Carta",cardActiveTag:"Principale",
+  rateChooseStore:"Scegli il negozio",yourRating:"La tua valutazione",comment:"Commento (opzionale)",sendRating:"Invia valutazione",rateThanks:"Grazie per la valutazione!",rateNeedStars:"Seleziona un numero di stelle.",
+  officialRoNote:"La versione ufficiale e giuridicamente vincolante è in rumeno.",
+  welcomeSub:"La tua carta fedeltà digitale. Accumula punti ad ogni acquisto e trasformali in buoni.",perkBonus:"50 punti bonus all'iscrizione",perkPromos:"Offerte del giorno sul telefono",perkCard:"Carta digitale — la scansioni alla cassa",perkBday:"100 punti regalo per il compleanno",createAccount:"Crea account",demoNote:"Demo — i dati restano solo su questo telefono.",
+  obPhoneTitle:"Il tuo numero",obPhoneSub:"Ti inviamo un codice via SMS per confermare l'account.",phoneLabel:"Numero di telefono",sendCode:"Invia codice",back:"Indietro",otpTitle:"Codice di conferma",otpHint:"Codice inviato (demo): usa",codeLabel:"Codice SMS",confirm:"Conferma",profileTitle:"Benvenuto!",profileSub:"Completa il profilo per ricevere offerte rilevanti e il bonus compleanno.",nameLabel:"Nome",emailOpt:"Email (opzionale)",bdayOpt:"Data di nascita (opzionale)",activateCard:"Attiva la carta 🎉",
+  hello:"Ciao",tierMember:"Membro",tierGold:"Gold",tierVip:"VIP",open:"Aperto",closed:"Chiuso",directions:"🧭 Indicazioni",call:"📞 Chiama",
+  activate:"Attiva",blocked:"Bloccato",catalogView:"Vedi catalogo",catW:"Offerte settimanali",catWE:"Offerte weekend",catM:"Catalogo mensile",catalogToast:"Il catalogo si aprirà qui (PDF/online). Lo spazio è pronto per l'amministrazione.",
+  logoutConfirm:"Vuoi davvero uscire?",resetConfirm:"Reimpostare tutta la demo?",rulesMsg:"1 leu = 1 punto. I punti scadono in 12 mesi. Buoni: 150p=7 lei, 300p=15 lei, 500p=30 lei.",notifEnabled:"Notifiche attivate.",notifDisabled:"Notifiche disattivate.",notifBlocked:"Le notifiche sono bloccate nelle impostazioni del telefono.",
+  consentSaved:"Preferenze privacy salvate."},
+ de:{appTag:"Die Läden in deiner Nähe",navHome:"Start",navPromo:"Angebote",navMap:"Läden",navRewards:"Prämien",navProfile:"Profil",
+  pointsWord:"Punkte",cardHint:"Zeige den Code an der Kasse, um Punkte zu sammeln",nextVoucher:"Nächster Gutschein",qPromo:"Angebote des Tages",qVouchers:"Meine Gutscheine",qScan:"Scan simulieren",
+  catalogsTitle:"📖 Flana Angebotskataloge",missionsTitle:"🎯 Deine Missionen",todayTitle:"🔥 Heute im Angebot",seeAllPromos:"Alle Angebote",
+  promoTabToday:"Heute",promoTabWeek:"Woche",promoTabApp:"App-exklusiv",promoNote:"Angebote sind beispielhaft (Demo). In Produktion kommen sie aus dem Admin-Panel, je Laden.",
+  storesTitle:"Flana Läden — Arad",storesNote:"Standorte sind Demo-Beispiele. „Route” öffnet Google Maps.",
+  vouchersTitle:"🎟️ Verfügbare Gutscheine",missionsActive:"🎯 Aktive Missionen",wheelTitle:"🎡 Prämienrad",wheelDesc:"Nach je 3 Einkäufen erhältst du eine Gratisdrehung.",spin:"Rad drehen",
+  historyTitle:"Punkteverlauf",secAccount:"Konto & Einstellungen",secLegal:"Rechtliche Infos",
+  langRow:"Sprache",notifRow:"Push-Benachrichtigungen",privacyRow:"Datenschutzeinstellungen",cardsRow:"Karten verwalten",rateRow:"Laden bewerten",termsRow:"AGB",privacyPolicyRow:"Datenschutzerklärung",rulesRow:"Programmregeln (1 Leu = 1 Punkt)",
+  logoutBtn:"Abmelden",resetBtn:"Demo zurücksetzen",ver:"Flana Club — Demo-Version (MVP / PWA). v2.0",noActivity:"Noch keine Aktivität. Simuliere einen Scan auf dem Startbildschirm.",
+  accCard:"Karte",accPhone:"Telefon",accEmail:"E-Mail",accPurchases:"Einkäufe gesamt",
+  notifTitle:"Push-Benachrichtigungen aktivieren",notifInfo:"Du erhältst nur nützliche Nachrichten: gutgeschriebene Punkte, verfügbarer Gutschein, Tagesangebot. Jederzeit abschaltbar.",notifOnState:"An",notifOffState:"Aus",
+  consentText:"Wir bitten um deine Einwilligung zur Verarbeitung personenbezogener Daten. Du kannst jeden Zweck annehmen oder ablehnen. Für das Konto zwingend nötige Daten sind verpflichtend.",acceptAll:"Alle akzeptieren",rejectAll:"Alle ablehnen",
+  cardsInfo:"Du kannst bis zu 3 Karten haben (z. B. für Familienmitglieder). Jede Karte hat einen eigenen QR-Code.",addCard:"+ Karte hinzufügen",cardLimit:"Du hast das Limit von 3 Karten erreicht.",cardLabel:"Karte",cardActiveTag:"Haupt",
+  rateChooseStore:"Laden wählen",yourRating:"Deine Bewertung",comment:"Kommentar (optional)",sendRating:"Bewertung senden",rateThanks:"Danke für deine Bewertung!",rateNeedStars:"Bitte eine Sternebewertung wählen.",
+  officialRoNote:"Die offizielle, rechtsverbindliche Fassung ist auf Rumänisch.",
+  welcomeSub:"Deine digitale Treuekarte. Sammle bei jedem Einkauf Punkte und wandle sie in Gutscheine um.",perkBonus:"50 Bonuspunkte bei Anmeldung",perkPromos:"Tagesangebote direkt auf dem Handy",perkCard:"Digitale Karte — an der Kasse scannen",perkBday:"100 Punkte zum Geburtstag",createAccount:"Konto erstellen",demoNote:"Demo — Daten bleiben nur auf diesem Handy.",
+  obPhoneTitle:"Deine Nummer",obPhoneSub:"Wir senden dir per SMS einen Code zur Bestätigung des Kontos.",phoneLabel:"Telefonnummer",sendCode:"Code senden",back:"Zurück",otpTitle:"Bestätigungscode",otpHint:"Gesendeter Code (Demo): nutze",codeLabel:"SMS-Code",confirm:"Bestätigen",profileTitle:"Willkommen!",profileSub:"Vervollständige dein Profil für passende Angebote und den Geburtstagsbonus.",nameLabel:"Name",emailOpt:"E-Mail (optional)",bdayOpt:"Geburtsdatum (optional)",activateCard:"Karte aktivieren 🎉",
+  hello:"Hallo",tierMember:"Mitglied",tierGold:"Gold",tierVip:"VIP",open:"Geöffnet",closed:"Geschlossen",directions:"🧭 Route",call:"📞 Anrufen",
+  activate:"Aktivieren",blocked:"Gesperrt",catalogView:"Katalog ansehen",catW:"Wochenangebote",catWE:"Wochenendangebote",catM:"Monatskatalog",catalogToast:"Der Katalog öffnet hier (PDF/online). Der Platz ist für die Verwaltung bereit.",
+  logoutConfirm:"Wirklich abmelden?",resetConfirm:"Die ganze Demo zurücksetzen?",rulesMsg:"1 Leu = 1 Punkt. Punkte verfallen nach 12 Monaten. Gutscheine: 150P=7 Lei, 300P=15 Lei, 500P=30 Lei.",notifEnabled:"Benachrichtigungen aktiviert.",notifDisabled:"Benachrichtigungen deaktiviert.",notifBlocked:"Benachrichtigungen sind in den Handy-Einstellungen blockiert.",
+  consentSaved:"Datenschutzeinstellungen gespeichert."},
+ sr:{appTag:"Prodavnice u tvom kraju",navHome:"Početna",navPromo:"Ponude",navMap:"Prodavnice",navRewards:"Nagrade",navProfile:"Profil",
+  pointsWord:"poeni",cardHint:"Pokaži kod na kasi da sakupiš poene",nextVoucher:"Sledeći vaučer",qPromo:"Današnje ponude",qVouchers:"Moji vaučeri",qScan:"Simuliraj skeniranje",
+  catalogsTitle:"📖 Flana katalozi ponuda",missionsTitle:"🎯 Tvoji zadaci",todayTitle:"🔥 Danas na akciji",seeAllPromos:"Sve ponude",
+  promoTabToday:"Danas",promoTabWeek:"Nedelja",promoTabApp:"Ekskluzivno u aplikaciji",promoNote:"Ponude su orijentacione (demo). U produkciji dolaze iz admin panela, po prodavnici.",
+  storesTitle:"Flana prodavnice — Arad",storesNote:"Lokacije su demo primeri. „Uputstva” otvara Google Maps.",
+  vouchersTitle:"🎟️ Dostupni vaučeri",missionsActive:"🎯 Aktivni zadaci",wheelTitle:"🎡 Točak nagrada",wheelDesc:"Posle svake 3 kupovine dobijaš besplatno okretanje.",spin:"Zavrti točak",
+  historyTitle:"Istorija poena",secAccount:"Nalog i podešavanja",secLegal:"Pravne informacije",
+  langRow:"Jezik",notifRow:"Push obaveštenja",privacyRow:"Podešavanja privatnosti",cardsRow:"Upravljanje karticama",rateRow:"Oceni prodavnicu",termsRow:"Uslovi korišćenja",privacyPolicyRow:"Politika privatnosti",rulesRow:"Pravila programa (1 lej = 1 poen)",
+  logoutBtn:"Odjava",resetBtn:"Resetuj demo",ver:"Flana Club — demo verzija (MVP / PWA). v2.0",noActivity:"Još nema aktivnosti. Simuliraj skeniranje na početnom ekranu.",
+  accCard:"Kartica",accPhone:"Telefon",accEmail:"Email",accPurchases:"Ukupno kupovina",
+  notifTitle:"Uključi push obaveštenja",notifInfo:"Dobijaš samo korisne poruke: dodeljeni poeni, dostupan vaučer, ponuda dana. Možeš ih isključiti bilo kada.",notifOnState:"Uključeno",notifOffState:"Isključeno",
+  consentText:"Tražimo tvoj pristanak za obradu ličnih podataka. Možeš prihvatiti ili odbiti svaku svrhu. Podaci neophodni za nalog su obavezni.",acceptAll:"Prihvati sve",rejectAll:"Odbij sve",
+  cardsInfo:"Možeš imati do 3 kartice (npr. za članove porodice). Svaka kartica ima jedinstveni QR kod.",addCard:"+ Dodaj karticu",cardLimit:"Dostigao si limit od 3 kartice.",cardLabel:"Kartica",cardActiveTag:"Glavna",
+  rateChooseStore:"Izaberi prodavnicu",yourRating:"Tvoja ocena",comment:"Komentar (opciono)",sendRating:"Pošalji ocenu",rateThanks:"Hvala na oceni!",rateNeedStars:"Izaberi broj zvezdica.",
+  officialRoNote:"Zvanična i pravno obavezujuća verzija je na rumunskom jeziku.",
+  welcomeSub:"Tvoja digitalna kartica lojalnosti. Sakupljaj poene pri svakoj kupovini i pretvori ih u vaučere.",perkBonus:"50 bonus poena pri registraciji",perkPromos:"Dnevne ponude na telefonu",perkCard:"Digitalna kartica — skeniraš na kasi",perkBday:"100 poena na poklon za rođendan",createAccount:"Napravi nalog",demoNote:"Demo — podaci ostaju samo na ovom telefonu.",
+  obPhoneTitle:"Tvoj broj",obPhoneSub:"Šaljemo ti kod SMS-om da potvrdimo nalog.",phoneLabel:"Broj telefona",sendCode:"Pošalji kod",back:"Nazad",otpTitle:"Kod za potvrdu",otpHint:"Poslat kod (demo): koristi",codeLabel:"SMS kod",confirm:"Potvrdi",profileTitle:"Dobrodošao!",profileSub:"Popuni profil da dobiješ relevantne ponude i rođendanski bonus.",nameLabel:"Ime",emailOpt:"Email (opciono)",bdayOpt:"Datum rođenja (opciono)",activateCard:"Aktiviraj karticu 🎉",
+  hello:"Zdravo",tierMember:"Član",tierGold:"Gold",tierVip:"VIP",open:"Otvoreno",closed:"Zatvoreno",directions:"🧭 Uputstva",call:"📞 Pozovi",
+  activate:"Aktiviraj",blocked:"Zaključano",catalogView:"Pogledaj katalog",catW:"Nedeljne ponude",catWE:"Vikend ponude",catM:"Mesečni katalog",catalogToast:"Katalog će se otvoriti ovde (PDF/online). Mesto je spremno za administraciju.",
+  logoutConfirm:"Da li sigurno želiš da se odjaviš?",resetConfirm:"Resetovati ceo demo?",rulesMsg:"1 lej = 1 poen. Poeni ističu za 12 meseci. Vaučeri: 150p=7 lej, 300p=15 lej, 500p=30 lej.",notifEnabled:"Obaveštenja uključena.",notifDisabled:"Obaveštenja isključena.",notifBlocked:"Obaveštenja su blokirana u podešavanjima telefona.",
+  consentSaved:"Podešavanja privatnosti su sačuvana."},
+ bg:{appTag:"Магазините във вашия квартал",navHome:"Начало",navPromo:"Оферти",navMap:"Магазини",navRewards:"Награди",navProfile:"Профил",
+  pointsWord:"точки",cardHint:"Покажете кода на касата, за да трупате точки",nextVoucher:"Следващ ваучер",qPromo:"Офертите на деня",qVouchers:"Моите ваучери",qScan:"Симулирай сканиране",
+  catalogsTitle:"📖 Каталози с оферти Flana",missionsTitle:"🎯 Твоите мисии",todayTitle:"🔥 В промоция днес",seeAllPromos:"Виж всички оферти",
+  promoTabToday:"Днес",promoTabWeek:"Седмицата",promoTabApp:"Само в приложението",promoNote:"Офертите са примерни (демо). В реална употреба идват от админ панела, за всеки магазин.",
+  storesTitle:"Магазини Flana — Арад",storesNote:"Локациите са демо примери. „Маршрут” отваря Google Maps.",
+  vouchersTitle:"🎟️ Налични ваучери",missionsActive:"🎯 Активни мисии",wheelTitle:"🎡 Колело на наградите",wheelDesc:"След всеки 3 покупки получаваш безплатно завъртане.",spin:"Завърти колелото",
+  historyTitle:"История на точките",secAccount:"Профил и настройки",secLegal:"Правна информация",
+  langRow:"Език",notifRow:"Push известия",privacyRow:"Настройки за поверителност",cardsRow:"Управление на карти",rateRow:"Оцени магазина",termsRow:"Общи условия",privacyPolicyRow:"Политика за поверителност",rulesRow:"Правила (1 леу = 1 точка)",
+  logoutBtn:"Изход",resetBtn:"Нулирай демото",ver:"Flana Club — демо версия (MVP / PWA). v2.0",noActivity:"Все още няма активност. Симулирай сканиране на началния екран.",
+  accCard:"Карта",accPhone:"Телефон",accEmail:"Имейл",accPurchases:"Общо покупки",
+  notifTitle:"Включи push известията",notifInfo:"Получаваш само полезни съобщения: начислени точки, наличен ваучер, оферта на деня. Можеш да ги изключиш по всяко време.",notifOnState:"Включени",notifOffState:"Изключени",
+  consentText:"Искаме съгласието ти за обработка на лични данни. Можеш да приемеш или откажеш всяка цел. Данните, строго необходими за профила, са задължителни.",acceptAll:"Приеми всички",rejectAll:"Откажи всички",
+  cardsInfo:"Можеш да имаш до 3 карти (напр. за членове на семейството). Всяка карта има уникален QR код.",addCard:"+ Добави карта",cardLimit:"Достигна лимита от 3 карти.",cardLabel:"Карта",cardActiveTag:"Основна",
+  rateChooseStore:"Избери магазин",yourRating:"Твоята оценка",comment:"Коментар (по избор)",sendRating:"Изпрати оценка",rateThanks:"Благодарим за оценката!",rateNeedStars:"Моля, избери брой звезди.",
+  officialRoNote:"Официалната и правно обвързваща версия е на румънски език.",
+  welcomeSub:"Твоята дигитална карта за лоялност. Трупай точки при всяка покупка и ги превръщай във ваучери.",perkBonus:"50 бонус точки при регистрация",perkPromos:"Офертите на деня директно на телефона",perkCard:"Дигитална карта — сканираш я на касата",perkBday:"100 точки подарък за рождения ден",createAccount:"Създай профил",demoNote:"Демо — данните остават само на този телефон.",
+  obPhoneTitle:"Твоят номер",obPhoneSub:"Изпращаме ти код по SMS, за да потвърдим профила.",phoneLabel:"Телефонен номер",sendCode:"Изпрати код",back:"Назад",otpTitle:"Код за потвърждение",otpHint:"Изпратен код (демо): използвай",codeLabel:"SMS код",confirm:"Потвърди",profileTitle:"Добре дошъл!",profileSub:"Попълни профила, за да получаваш подходящи оферти и бонус за рождения ден.",nameLabel:"Име",emailOpt:"Имейл (по избор)",bdayOpt:"Дата на раждане (по избор)",activateCard:"Активирай картата 🎉",
+  hello:"Здравей",tierMember:"Член",tierGold:"Gold",tierVip:"VIP",open:"Отворено",closed:"Затворено",directions:"🧭 Маршрут",call:"📞 Обади се",
+  activate:"Активирай",blocked:"Заключен",catalogView:"Виж каталога",catW:"Седмични оферти",catWE:"Оферти за уикенда",catM:"Месечен каталог",catalogToast:"Каталогът ще се отвори тук (PDF/онлайн). Мястото е готово за администриране.",
+  logoutConfirm:"Сигурен ли си, че излизаш?",resetConfirm:"Да нулирам цялото демо?",rulesMsg:"1 леу = 1 точка. Точките изтичат след 12 месеца. Ваучери: 150т=7 леу, 300т=15 леу, 500т=30 леу.",notifEnabled:"Известията са включени.",notifDisabled:"Известията са изключени.",notifBlocked:"Известията са блокирани в настройките на телефона.",
+  consentSaved:"Настройките за поверителност са запазени."}
+};
+var EXTRA={
+ ro:{storiesTitle:"Oferte rapide",s20:"20% reducere",s35:"Până la 35% reducere",snew:"Vezi noul catalog",flanaCardBtn:"Flana Club Card",cardTitle:"Flana Club Card",cardSub:"Arată acest cod la casă",share:"Partajează",shareWhatsApp:"WhatsApp",shareFacebook:"Facebook",shareEmail:"Email",shareOther:"Altele",expExpires:"Expiră în",expDay:"zi",expDays:"zile",shareText:"Vezi ofertele Flana Club:"},
+ en:{storiesTitle:"Quick offers",s20:"20% off",s35:"Up to 35% off",snew:"See the new catalog",flanaCardBtn:"Flana Club Card",cardTitle:"Flana Club Card",cardSub:"Show this code at checkout",share:"Share",shareWhatsApp:"WhatsApp",shareFacebook:"Facebook",shareEmail:"Email",shareOther:"More",expExpires:"Expires in",expDay:"day",expDays:"days",shareText:"Check out Flana Club offers:"},
+ hu:{storiesTitle:"Gyors ajánlatok",s20:"20% kedvezmény",s35:"Akár 35% kedvezmény",snew:"Új katalógus",flanaCardBtn:"Flana Club Card",cardTitle:"Flana Club Card",cardSub:"Mutasd ezt a kódot a kasszánál",share:"Megosztás",shareWhatsApp:"WhatsApp",shareFacebook:"Facebook",shareEmail:"Email",shareOther:"Egyéb",expExpires:"Lejár",expDay:"nap",expDays:"nap",shareText:"Nézd meg a Flana Club ajánlatait:"},
+ it:{storiesTitle:"Offerte rapide",s20:"Sconto 20%",s35:"Fino al 35% di sconto",snew:"Nuovo catalogo",flanaCardBtn:"Flana Club Card",cardTitle:"Flana Club Card",cardSub:"Mostra questo codice alla cassa",share:"Condividi",shareWhatsApp:"WhatsApp",shareFacebook:"Facebook",shareEmail:"Email",shareOther:"Altro",expExpires:"Scade tra",expDay:"giorno",expDays:"giorni",shareText:"Guarda le offerte Flana Club:"},
+ de:{storiesTitle:"Schnelle Angebote",s20:"20% Rabatt",s35:"Bis zu 35% Rabatt",snew:"Neuer Katalog",flanaCardBtn:"Flana Club Card",cardTitle:"Flana Club Card",cardSub:"Zeige diesen Code an der Kasse",share:"Teilen",shareWhatsApp:"WhatsApp",shareFacebook:"Facebook",shareEmail:"E-Mail",shareOther:"Mehr",expExpires:"Läuft ab in",expDay:"Tag",expDays:"Tagen",shareText:"Schau dir die Flana Club Angebote an:"},
+ sr:{storiesTitle:"Brze ponude",s20:"20% popust",s35:"Do 35% popusta",snew:"Novi katalog",flanaCardBtn:"Flana Club Card",cardTitle:"Flana Club Card",cardSub:"Pokaži ovaj kod na kasi",share:"Podeli",shareWhatsApp:"WhatsApp",shareFacebook:"Facebook",shareEmail:"Email",shareOther:"Ostalo",expExpires:"Ističe za",expDay:"dan",expDays:"dana",shareText:"Pogledaj ponude Flana Club:"},
+ bg:{storiesTitle:"Бързи оферти",s20:"20% отстъпка",s35:"До 35% отстъпка",snew:"Виж новия каталог",flanaCardBtn:"Flana Club Card",cardTitle:"Flana Club Card",cardSub:"Покажи този код на касата",share:"Сподели",shareWhatsApp:"WhatsApp",shareFacebook:"Facebook",shareEmail:"Имейл",shareOther:"Други",expExpires:"Изтича след",expDay:"ден",expDays:"дни",shareText:"Виж офертите на Flana Club:"}
+};
+Object.keys(EXTRA).forEach(function(l){ if(I18N[l]) Object.assign(I18N[l],EXTRA[l]); });
+var LANG='ro';
+function t(k){ var d=I18N[LANG]||I18N.ro; return (d[k]!==undefined?d[k]:(I18N.ro[k]!==undefined?I18N.ro[k]:k)); }
+/* ============ STARE ============ */
+var DEFAULT_STATE={registered:false,name:'',phone:'',email:'',bday:'',points:0,cardno:'',history:[],
+ missions:{m1:0,m2:0,m3:0},purchases:0,spins:0,redeemed:[],lang:'ro',
+ notif:false,consent:{necessary:true,analytics:false,marketing:false,notifications:false},
+ cards:[],ratings:[]};
+var S=load();
+function load(){ try{var r=localStorage.getItem('flanaClub');if(r)return JSON.parse(r);}catch(e){} return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+function save(){ try{localStorage.setItem('flanaClub',JSON.stringify(S));}catch(e){} }
+
+/* ============ I18N APPLY ============ */
+function applyI18n(){
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent=t(el.getAttribute('data-i18n')); });
+  document.documentElement.lang=LANG;
+  var lc=document.getElementById('lang-cur'); if(lc) lc.textContent=LANG.toUpperCase();
+  var ln=document.getElementById('lang-name'); if(ln){ var f=LANGS.find(function(x){return x[0]===LANG;}); if(f) ln.textContent=f[2]; }
+  var ib=document.getElementById('ios-banner-txt'); if(ib) ib.innerHTML='<b>Flana Club</b> — '+t('perkCard');
+  renderAll(); renderLegal(); renderConsent(); renderCards(); renderNotif();
+}
+function setLang(l){ LANG=l; S.lang=l; save(); applyI18n(); closeLangMenu(); }
+function renderLangList(){
+  var h=''; LANGS.forEach(function(x){ h+='<div class="listrow '+(x[0]===LANG?'sel':'')+'" onclick="setLang(\''+x[0]+'\')"><span class="l"><span class="flag">'+x[1]+'</span><span>'+x[2]+'</span></span><span class="r">'+(x[0]===LANG?'✓':'')+'</span></div>'; });
+  document.getElementById('langlist').innerHTML=h;
+}
+function openLangMenu(){ renderLangList(); document.getElementById('langmenu').classList.add('open'); }
+function closeLangMenu(){ document.getElementById('langmenu').classList.remove('open'); }
+
+/* ============ QR ============ */
+var __qrLoading=false;
+function loadQRLib(){ if(typeof QRCode!=='undefined'||__qrLoading)return; __qrLoading=true;
+  function inject(src,onerr){var s=document.createElement('script');s.async=true;s.src=src;s.onload=function(){if(typeof drawQR==='function')drawQR();};s.onerror=onerr;document.head.appendChild(s);}
+  inject('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',function(){inject('https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js',function(){});});
+}
+function drawQR(){ var el=document.getElementById('qrcode'); if(!el)return;
+  var data='FLANA:'+(S.cardno||'0000')+':'+(S.phone||'');
+  if(typeof QRCode==='undefined'){ el.innerHTML='<div style="width:150px;height:150px;display:grid;place-items:center;color:#a07474;font-size:12px">…</div>'; loadQRLib(); return; }
+  el.innerHTML=''; try{ new QRCode(el,{text:data,width:150,height:150,colorDark:'#a4161a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }catch(e){ el.textContent='[QR]'; }
+}
+
+/* ============ ONBOARDING ============ */
+function obStep(n){ document.querySelectorAll('#onboard .step').forEach(function(s){ s.classList.toggle('active',s.dataset.ob==String(n)); }); }
+function obNext(n){ obStep(n); }
+function obSendOtp(){ var p=document.getElementById('ob-phone').value.trim(); if(p.replace(/\D/g,'').length<9){toast('☎');return;} S.phone=p; obNext(3); }
+function obVerify(){ if(document.getElementById('ob-otp').value.trim()!=='1234'){toast('1234');return;} obNext(4); }
+function obFinish(){
+  S.name=document.getElementById('ob-name').value.trim()||'Membru';
+  S.email=document.getElementById('ob-email').value.trim();
+  S.bday=document.getElementById('ob-bday').value;
+  S.registered=true;
+  S.cardno='FL-'+Math.floor(1000+Math.random()*9000)+'-'+Math.floor(1000+Math.random()*9000);
+  S.cards=[{id:'c1',qr:S.cardno,label:S.name}];
+  addPoints(SETTINGS.welcomeBonus,t('perkBonus'),true);
+  if(S.email||S.bday){S.missions.m3=1;addPoints(SETTINGS.profileBonus,t('profileTitle'),true);}
+  save(); startApp();
+}
+
+/* ============ PUNCTE ============ */
+function addPoints(n,reason,silent){ S.points+=n; S.history.unshift({n:n,reason:reason,t:Date.now()}); if(S.history.length>40)S.history.pop(); save(); if(!silent)toast('+'+n+' '+t('pointsWord')); renderAll(); }
+function spendPoints(n,reason){ S.points-=n; S.history.unshift({n:-n,reason:reason,t:Date.now()}); save(); renderAll(); }
+function simScan(){ var lei=Math.floor(20+Math.random()*45); S.purchases++; if(S.missions.m1<3)S.missions.m1++; if(S.missions.m2<3)S.missions.m2++;
+  var h=new Date().getHours(); var earned=Math.round(lei*SETTINGS.pointsPerLeu); var bonus=''; if(h>=13&&h<16){earned=earned*2;bonus=' (×2)';}
+  addPoints(earned,t('qScan')+' '+lei+' lei'+bonus); checkMissions(); }
+function checkMissions(){ if(S.missions.m1===3&&S.redeemed.indexOf('m1done')<0){S.redeemed.push('m1done');addPoints(60,'✅');} if(S.missions.m2===3&&S.redeemed.indexOf('m2done')<0){S.redeemed.push('m2done');addPoints(40,'✅');} }
+function redeem(v){ if(S.points<v.cost){toast(t('blocked'));return;} spendPoints(v.cost,t('vouchersTitle')+' '+v.value); toast(t('activate')+': '+v.value); }
+function spinWheel(){ var free=Math.floor(S.purchases/3)-S.spins; if(free<1){toast(t('wheelDesc'));return;} S.spins++;
+  var prizes=[{e:'🎟️',p:50},{e:'⭐',p:25},{e:'🥤',p:0},{e:'☕',p:0},{e:'🎉',p:100}]; var win=prizes[Math.floor(Math.random()*prizes.length)];
+  var el=document.getElementById('wheel-emoji'); var i=0; var iv=setInterval(function(){el.textContent=prizes[i%prizes.length].e;i++;},80);
+  setTimeout(function(){clearInterval(iv);el.textContent=win.e; if(win.p>0)addPoints(win.p,t('wheelTitle')); else toast(win.e); save(); renderRewards();},1400);
+}
+
+/* ============ NAV ============ */
+function go(scr){ closeSub(); document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('s-'+scr).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('on',b.dataset.nav===scr);}); window.scrollTo(0,0); }
+
+/* ============ RENDER ============ */
+function tierKey(p){ if(p>=500)return 'tierVip'; if(p>=200)return 'tierGold'; return 'tierMember'; }
+function renderCard(){
+  document.getElementById('pts-val').textContent=S.points;
+  document.getElementById('hi-name').textContent=t('hello')+', '+(S.name||'')+'!';
+  document.getElementById('cardno').textContent=S.cardno||'FL-0000-0000';
+  document.getElementById('tier').textContent=t(tierKey(S.points));
+  drawQR();
+  var next=VOUCHERS.find(function(v){return v.cost>S.points;})||VOUCHERS[VOUCHERS.length-1];
+  var prev=VOUCHERS.filter(function(v){return v.cost<=S.points;}).map(function(v){return v.cost;}).pop()||0;
+  var pct=Math.min(100,Math.round(((S.points-prev)/(next.cost-prev))*100));
+  document.getElementById('prog-label').textContent=next.value;
+  document.getElementById('prog-bar').style.width=(S.points>=next.cost?100:pct)+'%';
+  var diff=next.cost-S.points;
+  document.getElementById('prog-next').textContent=diff>0?('−'+diff+' '+t('pointsWord')+'  →  '+next.value):('✓ '+next.value);
+}
+function renderStories(){ var el=document.getElementById('stories'); if(!el)return;
+  el.innerHTML=STORIES.map(function(st,i){ return '<div class="story-c" onclick="openViewer(\'story\','+i+')"><div class="ring">'+t(st.key)+'</div></div>'; }).join('');
+}
+function renderCatalogs(){ var el=document.getElementById('catalogs'); if(!el)return;
+  el.innerHTML=CATALOGS.map(function(c,i){ var cover=(c.imgs&&c.imgs[0])?'<div class="cv" style="background-image:url('+c.imgs[0]+')"></div>':'<div class="cv">📖</div>';
+    return '<div class="catalog '+c.cls+'" onclick="openViewer(\'catalog\','+i+')">'+cover+'<div class="ct">'+t(c.key)+'<span class="cs">'+t('catalogView')+'</span></div></div>'; }).join('');
+}
+/* Viewer slideshow (10s/imagine) + partajare */
+var VIEW={imgs:[],label:'',idx:0,timer:null};
+function openViewer(type,i){ var item=type==='story'?STORIES[i]:CATALOGS[i]; var imgs=(item&&item.imgs)?item.imgs.filter(Boolean):[];
+  if(!imgs.length){ toast(t('catalogToast')); return; }
+  VIEW.imgs=imgs; VIEW.label=t(item.key); VIEW.idx=0;
+  document.getElementById('vw-title').textContent=VIEW.label;
+  document.getElementById('vw-prog').innerHTML=imgs.map(function(){return '<i><b></b></i>';}).join('');
+  document.getElementById('s-viewer').classList.add('active'); showView(0);
+}
+function showView(i){ if(i<0)i=0; if(i>=VIEW.imgs.length){ closeViewer(); return; } VIEW.idx=i;
+  document.getElementById('vw-img').src=VIEW.imgs[i];
+  var segs=document.querySelectorAll('#vw-prog i');
+  for(var k=0;k<segs.length;k++){ var b=segs[k].querySelector('b'); b.style.transition='none'; b.style.width=(k<i?'100%':'0'); }
+  setTimeout(function(){ if(segs[i]){ var bb=segs[i].querySelector('b'); bb.style.transition='width 10s linear'; bb.style.width='100%'; } },40);
+  clearTimeout(VIEW.timer); VIEW.timer=setTimeout(function(){ showView(VIEW.idx+1); },10000);
+}
+function viewNext(){ clearTimeout(VIEW.timer); showView(VIEW.idx+1); }
+function viewPrev(){ clearTimeout(VIEW.timer); showView(VIEW.idx-1<0?0:VIEW.idx-1); }
+function closeViewer(){ clearTimeout(VIEW.timer); document.getElementById('s-viewer').classList.remove('active'); }
+function shareTo(kind){ var url=window.location.href; var txt=t('shareText')+' '+VIEW.label; var full=txt+' '+url;
+  if(kind==='wa'){ window.open('https://wa.me/?text='+encodeURIComponent(full),'_blank'); }
+  else if(kind==='fb'){ window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank'); }
+  else if(kind==='mail'){ window.location.href='mailto:?subject='+encodeURIComponent(VIEW.label+' — Flana Club')+'&body='+encodeURIComponent(full); }
+  else { if(navigator.share){ navigator.share({title:'Flana Club',text:txt,url:url}).catch(function(){}); } else { try{navigator.clipboard.writeText(full);}catch(e){} toast(url); } }
+}
+/* Card QR fullscreen */
+function openCard(){ openSub('s-card'); var nm=document.getElementById('card-name'); if(nm)nm.textContent=(S.name||'')+' · '+t(tierKey(S.points));
+  var no=document.getElementById('card-no'); if(no)no.textContent=S.cardno||'';
+  var el=document.getElementById('card-qr'); if(!el)return; el.innerHTML='';
+  function mk(){ if(typeof QRCode==='undefined'){ el.textContent='…'; loadQRLib(); setTimeout(mk,700); return; } el.innerHTML=''; try{ new QRCode(el,{text:'FLANA:'+(S.cardno||'0000')+':'+(S.phone||''),width:220,height:220,colorDark:'#a4161a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }catch(e){ el.textContent='[QR]'; } }
+  mk();
+}
+function promoRow(p){ var badge=p.b==='hour'?'<span class="badge hour">Happy Hour</span>':'';
+  var exp=(p.exp!=null)?'<div class="exp-green">'+t('expExpires')+' '+p.exp+' '+(p.exp===1?t('expDay'):t('expDays'))+'</div>':'';
+  return '<div class="promo"><div class="thumb">'+p.ic+'</div><div class="info"><h3>'+p.n+'</h3><p>'+p.d+'</p>'+exp+badge+'</div><div class="price"><div class="now">'+p.now+'</div><div class="old">'+p.old+' lei</div></div></div>'; }
+function renderPromosHome(){ document.getElementById('promo-home').innerHTML=PROMOS.azi.slice(0,3).map(promoRow).join(''); }
+var curTab='azi';
+function promoTab(x){ curTab=x; document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.pt===x);}); renderPromoList(); }
+function renderPromoList(){ document.getElementById('promo-list').innerHTML=PROMOS[curTab].map(promoRow).join(''); }
+function isOpen(o){ var a=o.split('–').map(function(s){return parseInt(s.trim());}); var h=new Date().getHours(); return h>=a[0]&&h<a[1]; }
+function renderStores(){ document.getElementById('store-list').innerHTML=STORES.map(function(s){ var op=isOpen(s.o);
+  var maps='https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng;
+  return '<div class="store"><div class="sh"><h3>'+s.n+'</h3><span class="open '+(op?'':'closed')+'">'+(op?t('open'):t('closed'))+'</span></div><p>📍 '+s.a+'</p><p>🕒 '+s.o+' · ☎ '+s.t+'</p><div class="acts"><a href="'+maps+'" target="_blank" rel="noopener">'+t('directions')+'</a><a href="tel:'+s.t.replace(/\s/g,'')+'">'+t('call')+'</a></div></div>'; }).join(''); }
+function renderVouchers(){ document.getElementById('voucher-list').innerHTML=VOUCHERS.map(function(v){ var ok=S.points>=v.cost;
+  return '<div class="voucher"><div class="vleft">'+v.value+'</div><div class="vinfo"><h3>'+v.value+'</h3><p>'+v.cost+' '+t('pointsWord')+'</p></div><button '+(ok?'':'disabled')+' onclick=\'redeem('+JSON.stringify(v)+')\'>'+(ok?t('activate'):t('blocked'))+'</button></div>'; }).join(''); }
+function missionRow(m){ var prog=S.missions[m.id]||0; var done=prog>=m.goal; var name={m1:t('qScan'),m2:t('navPromo'),m3:t('profileTitle')}[m.id];
+  return '<div class="mission '+(done?'done':'')+'"><div class="mic">'+(done?'✅':m.ic)+'</div><div class="minfo"><h3>'+name+'</h3><div class="mbar"><span style="width:'+Math.min(100,prog/m.goal*100)+'%"></span></div></div><div class="mrew">'+m.rew+'</div></div>'; }
+function renderMissions(){ document.getElementById('missions-list').innerHTML=MISSIONS.map(missionRow).join(''); document.getElementById('missions-home').innerHTML=MISSIONS.slice(0,2).map(missionRow).join(''); }
+function renderRewards(){ renderVouchers(); renderMissions(); var free=Math.floor(S.purchases/3)-S.spins; document.getElementById('wheel-btn').textContent=t('spin')+(free>0?' ('+free+')':''); }
+function renderProfile(){
+  document.getElementById('pf-av').textContent=(S.name||'M').charAt(0).toUpperCase();
+  document.getElementById('pf-name').textContent=S.name||'Flana';
+  document.getElementById('pf-phone').textContent=S.phone||'—';
+  document.getElementById('pf-tier').textContent=t(tierKey(S.points));
+  document.getElementById('cards-count').textContent=(S.cards.length||0)+'/3';
+  document.getElementById('history-list').innerHTML=S.history.length?S.history.slice(0,12).map(function(h){ var d=new Date(h.t);
+    var ds=d.toLocaleDateString(LANG,{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString(LANG,{hour:'2-digit',minute:'2-digit'});
+    return '<div class="hist"><div><div>'+h.reason+'</div><div class="d">'+ds+'</div></div><div class="amt '+(h.n>=0?'plus':'minus')+'">'+(h.n>=0?'+':'')+h.n+'p</div></div>'; }).join(''):'<div class="note">'+t('noActivity')+'</div>';
+  document.getElementById('acct-box').innerHTML='<div class="card"><div class="listrow"><span>'+t('accCard')+'</span><span class="r">'+(S.cardno||'—')+'</span></div><div class="listrow"><span>'+t('accPhone')+'</span><span class="r">'+(S.phone||'—')+'</span></div><div class="listrow"><span>'+t('accEmail')+'</span><span class="r">'+(S.email||'—')+'</span></div><div class="listrow"><span>'+t('accPurchases')+'</span><span class="r">'+S.purchases+'</span></div></div>';
+}
+function renderAll(){ if(!S.registered)return; renderCard(); renderStories(); renderCatalogs(); renderPromosHome(); renderPromoList(); renderStores(); renderRewards(); renderProfile(); }
+
+/* ============ SUB-SCREENS ============ */
+function openSub(id){ var el=document.getElementById(id); if(el){ el.classList.add('active'); window.scrollTo(0,0); } }
+function closeSub(){ document.querySelectorAll('.sub').forEach(function(s){s.classList.remove('active');}); }
+
+/* Notificări */
+function renderNotif(){ var tg=document.getElementById('tg-notif'); if(tg)tg.classList.toggle('on',!!S.notif);
+  var ns=document.getElementById('notif-state'); if(ns)ns.textContent=S.notif?t('notifOnState'):t('notifOffState');
+  var bd=document.getElementById('bell-dot'); if(bd)bd.style.display=S.notif?'block':'none'; }
+function toggleNotif(){
+  if(!S.notif){ if('Notification' in window && Notification.permission==='denied'){ toast(t('notifBlocked')); return; }
+    if('Notification' in window && Notification.permission==='default'){ try{ Notification.requestPermission().then(function(){}); }catch(e){} }
+    S.notif=true; S.consent.notifications=true; toast(t('notifEnabled')); }
+  else { S.notif=false; S.consent.notifications=false; toast(t('notifDisabled')); }
+  save(); renderNotif(); renderConsent();
+}
+
+/* Consimțământ */
+var CONSENT_PURPOSES=[{k:'necessary',req:true},{k:'analytics',req:false},{k:'marketing',req:false},{k:'notifications',req:false}];
+var CONSENT_LABEL={ necessary:{ro:'Funcționarea contului (obligatoriu)',en:'Account functionality (required)',hu:'Fiók működése (kötelező)',it:'Funzionamento account (obbligatorio)',de:'Kontofunktion (erforderlich)',sr:'Funkcionisanje naloga (obavezno)',bg:'Функциониране на профила (задължително)'},
+ analytics:{ro:'Analiză și statistici',en:'Analytics & statistics',hu:'Elemzés és statisztika',it:'Analisi e statistiche',de:'Analyse & Statistik',sr:'Analitika i statistika',bg:'Анализ и статистика'},
+ marketing:{ro:'Marketing și oferte personalizate',en:'Marketing & personalized offers',hu:'Marketing és személyre szabott ajánlatok',it:'Marketing e offerte personalizzate',de:'Marketing & personalisierte Angebote',sr:'Marketing i personalizovane ponude',bg:'Маркетинг и персонализирани оферти'},
+ notifications:{ro:'Notificări push',en:'Push notifications',hu:'Push értesítések',it:'Notifiche push',de:'Push-Benachrichtigungen',sr:'Push obaveštenja',bg:'Push известия'}};
+function clabel(k){ var o=CONSENT_LABEL[k]; return o[LANG]||o.ro; }
+function renderConsent(){ var box=document.getElementById('consent-list'); if(!box)return;
+  box.innerHTML=CONSENT_PURPOSES.map(function(p){ var on=p.req?true:!!S.consent[p.k];
+    return '<div class="consent-row"><span>'+clabel(p.k)+'</span><button class="toggle '+(on?'on':'')+'" '+(p.req?'disabled style="opacity:.5"':'onclick="toggleConsent(\''+p.k+'\')"')+'></button></div>'; }).join('');
+}
+function toggleConsent(k){ S.consent[k]=!S.consent[k]; if(k==='notifications')S.notif=S.consent[k]; save(); renderConsent(); renderNotif(); }
+function consentAll(v){ S.consent.analytics=v; S.consent.marketing=v; S.consent.notifications=v; S.notif=v; save();
+  document.getElementById('consent-status').textContent=t('consentSaved'); renderConsent(); renderNotif(); toast(t('consentSaved')); }
+
+/* Carduri */
+function renderCards(){ var box=document.getElementById('cards-list'); if(!box)return;
+  box.innerHTML=(S.cards||[]).map(function(c,i){
+    return '<div class="cardmini"><div class="cm-qr">▦</div><div class="cm-info"><h3>'+(c.label||(t('cardLabel')+' '+(i+1)))+(i===0?' · '+t('cardActiveTag'):'')+'</h3><p>'+c.qr+'</p></div>'+(i>0?'<button class="cm-del" onclick="delCard('+i+')">✕</button>':'')+'</div>'; }).join('');
+  var btn=document.getElementById('addcard-btn'); if(btn)btn.style.display=(S.cards.length>=3)?'none':'block';
+}
+function addCard(){ if(S.cards.length>=3){toast(t('cardLimit'));return;}
+  var qr='FL-'+Math.floor(1000+Math.random()*9000)+'-'+Math.floor(1000+Math.random()*9000);
+  S.cards.push({id:'c'+(S.cards.length+1),qr:qr,label:t('cardLabel')+' '+(S.cards.length+1)}); save(); renderCards(); renderProfile(); }
+function delCard(i){ S.cards.splice(i,1); save(); renderCards(); renderProfile(); }
+
+/* Evaluare */
+var rateVal=0;
+function renderRateStars(){ var el=document.getElementById('rate-stars'); el.innerHTML='';
+  for(var i=1;i<=5;i++){ (function(n){ var sp=document.createElement('span'); sp.textContent='★'; sp.className=(n<=rateVal?'on':''); sp.onclick=function(){rateVal=n;renderRateStars();}; el.appendChild(sp); })(i); } }
+function renderRateStores(){ document.getElementById('rate-store').innerHTML=STORES.map(function(s){return '<option>'+s.n+'</option>';}).join(''); }
+function sendRating(){ if(rateVal<1){toast(t('rateNeedStars'));return;}
+  S.ratings.push({store:document.getElementById('rate-store').value,stars:rateVal,comment:document.getElementById('rate-comment').value,t:Date.now()}); save();
+  rateVal=0; document.getElementById('rate-comment').value=''; renderRateStars(); toast(t('rateThanks')); closeSub(); }
+
+/* ============ TEXTE LEGALE ============ */
+function legalNote(){ return LANG!=='ro' ? '<p style="font-style:italic;color:#a07474">'+t('officialRoNote')+'</p>' : ''; }
+function termsHTML(){ return legalNote()+`
+<h3>1. Cine suntem</h3><p>Programul de fidelitate „Flana Club” este organizat de societatea care operează magazinele Flana Market (denumită în continuare „Operatorul”). Prin utilizarea aplicației și a programului, accepți prezentii Termeni și Condiții.</p>
+<h3>2. Înscrierea în program</h3><p>Înscrierea este gratuită și voluntară. Pentru crearea contului se folosește numărul de telefon (confirmat prin cod SMS) și, opțional, numele, adresa de e-mail și data nașterii. Un client poate avea un singur cont și până la 3 carduri asociate.</p>
+<h3>3. Cardul de fidelitate</h3><p>Fiecare card primește un cod QR unic, folosit la casă pentru acumularea punctelor. Cardul este personal și nu este transferabil. Codul nu conține date personale.</p>
+<h3>4. Acumularea punctelor</h3><p>Punctele se acordă pentru cumpărăturile eligibile, conform regulii comunicate în aplicație (de regulă 1 leu = 1 punct). Anumite categorii pot fi excluse (de ex. produse din tutun, alcool sau produse cu marjă redusă). Punctele nu au valoare bănească și nu pot fi transformate în numerar.</p>
+<h3>5. Folosirea punctelor</h3><p>Punctele pot fi transformate în vouchere conform pragurilor afișate în aplicație. Voucherele au valabilitate limitată și se aplică în condițiile comunicate. Punctele expiră, de regulă, după 12 luni de la acordare.</p>
+<h3>6. Retururi și anulări</h3><p>În cazul returnării produselor sau al anulării bonului, punctele acordate pentru tranzacția respectivă pot fi retrase corespunzător.</p>
+<h3>7. Răspundere și modificări</h3><p>Operatorul poate modifica regulile programului, pragurile de puncte sau poate suspenda programul, cu informarea prealabilă a membrilor prin aplicație. Operatorul nu răspunde pentru indisponibilități temporare cauzate de factori tehnici independenți.</p>
+<h3>8. Încetarea contului</h3><p>Poți solicita oricând ștergerea contului din aplicație sau prin contactarea Operatorului. La ștergere, soldul de puncte și voucherele neutilizate se pierd.</p>
+<h3>9. Lege aplicabilă</h3><p>Prezentii Termeni sunt guvernați de legea română. Eventualele litigii se soluționează pe cale amiabilă sau, după caz, de instanțele competente. Consumatorii pot apela și la platforma SOL (Soluționarea Online a Litigiilor) a Comisiei Europene.</p>
+<h3>10. Contact</h3><p>Pentru întrebări legate de program: prin datele de contact afișate în magazine și pe site-ul oficial Flana Market.</p>`; }
+function policyHTML(){ return legalNote()+`
+<h3>1. Operatorul de date</h3><p>Operatorul datelor cu caracter personal este societatea care operează magazinele Flana Market. Prelucrarea se face cu respectarea Regulamentului (UE) 2016/679 (GDPR) și a legislației naționale aplicabile.</p>
+<h3>2. Ce date prelucrăm</h3><p>Număr de telefon (obligatoriu), nume, e-mail și data nașterii (opțional), istoricul tranzacțiilor și al punctelor, preferințele de comunicare și datele de utilizare a aplicației.</p>
+<h3>3. Scopurile prelucrării</h3><p>(a) Funcționarea contului și a programului de fidelitate; (b) acordarea și gestionarea punctelor și voucherelor; (c) analiză și statistici, cu temei consimțământ; (d) marketing și oferte personalizate, cu temei consimțământ; (e) notificări, cu temei consimțământ.</p>
+<h3>4. Temeiul legal</h3><p>Executarea relației cu membrul programului (art. 6(1)(b) GDPR), consimțământul (art. 6(1)(a) GDPR) pentru marketing, analiză și notificări, respectiv interesul legitim și obligațiile legale (art. 6(1)(c) și (f) GDPR).</p>
+<h3>5. Consimțământul</h3><p>Pentru scopurile opționale (analiză, marketing, notificări) îți cerem consimțământul explicit, pe care îl poți acorda sau retrage oricând din secțiunea „Setări de confidențialitate”. Retragerea nu afectează legalitatea prelucrării anterioare.</p>
+<h3>6. Durata stocării</h3><p>Datele se păstrează pe durata existenței contului și conform termenelor legale. La ștergerea contului, datele sunt eliminate sau anonimizate, cu excepția celor care trebuie păstrate prin lege.</p>
+<h3>7. Destinatari și împuterniciți</h3><p>Putem folosi furnizori (hosting, trimitere SMS/e-mail, analiză), în baza unor contracte de prelucrare. Datele pot fi stocate în Uniunea Europeană.</p>
+<h3>8. Drepturile tale</h3><p>Ai dreptul de acces, rectificare, ștergere, restricționare, opoziție și portabilitate a datelor, precum și dreptul de a-ți retrage consimțământul. Le poți exercita din aplicație sau contactând Operatorul.</p>
+<h3>9. Plângeri</h3><p>Ai dreptul să depui o plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP).</p>
+<h3>10. Securitate și contact</h3><p>Aplicăm măsuri tehnice și organizatorice pentru protecția datelor (criptare în tranzit, acces limitat). Pentru orice solicitare privind datele personale, folosește datele de contact afișate de Flana Market.</p>`; }
+function renderLegal(){ var tb=document.getElementById('terms-body'); if(tb)tb.innerHTML=termsHTML(); var pb=document.getElementById('policy-body'); if(pb)pb.innerHTML=policyHTML(); }
+
+/* ============ UTIL ============ */
+var toastT;
+function toast(m){ var el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){el.classList.remove('show');},2600); }
+function showRules(){ toast(t('rulesMsg')); }
+function logout(){ if(confirm(t('logoutConfirm'))){ S.registered=false; save(); closeSub(); document.getElementById('app').style.display='none'; document.getElementById('onboard').style.display='block'; obStep(1); } }
+function resetDemo(){ if(confirm(t('resetConfirm'))){ localStorage.removeItem('flanaClub'); location.reload(); } }
+
+function startApp(){ document.getElementById('onboard').style.display='none'; document.getElementById('app').style.display='block'; renderRateStores(); renderRateStars(); applyI18n(); go('home'); }
+
+/* ============ CONFIG ============ */
+function loadConfig(){ return fetch('config.json',{cache:'no-store'}).then(function(r){ if(!r.ok)return; return r.json().then(function(c){ if(c.promos)PROMOS=c.promos; if(c.stores)STORES=c.stores; if(c.vouchers)VOUCHERS=c.vouchers; if(c.settings)SETTINGS=Object.assign(SETTINGS,c.settings); if(c.catalogs)CATALOGS=c.catalogs; if(c.stories)STORIES=c.stories; }); }).catch(function(){}); }
+
+/* ============ iOS banner ============ */
+function dismissIos(){ var b=document.getElementById('iosBanner'); if(b)b.classList.remove('show'); try{localStorage.setItem('flanaIosDismiss','1');}catch(e){} }
+function maybeShowIos(){ try{ var ua=navigator.userAgent||''; var isIOS=/iphone|ipad|ipod/i.test(ua);
+  var standalone=(window.navigator&&window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+  var dismissed=false; try{dismissed=localStorage.getItem('flanaIosDismiss')==='1';}catch(e){}
+  if(isIOS&&!standalone&&!dismissed){ var b=document.getElementById('iosBanner'); if(b)setTimeout(function(){b.classList.add('show');},1500); } }catch(e){} }
+
+/* ============ INIT ============ */
+(function init(){
+  LANG=S.lang||'ro';
+  loadQRLib();
+  var ran=false; var done=function(){ if(ran)return; ran=true;
+    var otp=document.getElementById('ob-otpcode'); if(otp)otp.textContent='1234';
+    if(S.registered){ startApp(); } else { document.getElementById('onboard').style.display='block'; applyI18n(); }
+    if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+    maybeShowIos();
+  };
+  var t0=setTimeout(done,3000); var fin=function(){ clearTimeout(t0); done(); };
+  try{ loadConfig().then(fin,fin); }catch(e){ fin(); }
+})();
+</script>
+</body>
+</html>

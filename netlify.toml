@@ -1,0 +1,6 @@
+# Flana Club este un site STATIC (HTML/CSS/JS) — nu necesită niciun build.
+# Acest fișier îi spune lui Netlify să NU ruleze Hugo sau alt program,
+# ci doar să servească fișierele din folder direct.
+[build]
+  publish = "."
+  command = "echo Site static Flana Club - fara build"
